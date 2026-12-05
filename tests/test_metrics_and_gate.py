@@ -171,6 +171,22 @@ class TestStudy:
         tampered["per_seed"]["0"]["viewbias85"]["semantic_miou"] += 0.01
         assert len(compare_to_committed(data, tampered)) == 1
 
+    def test_per_class_drift_is_reported(self, data):
+        import copy
+
+        from semantic_mapping.study import compare_to_committed
+
+        tampered = copy.deepcopy(data)
+        per_class = tampered["per_seed"]["0"]["viewbias85"]["per_class_iou"]
+        cls = next(k for k, v in per_class.items() if v is not None)
+        per_class[cls] += 0.01
+        assert len(compare_to_committed(data, tampered)) == 1
+
+    def test_per_class_geometry_is_recorded(self, data):
+        geo = data["geometry"]["0"]
+        assert "sectors_per_voxel_mean_floor" in geo
+        assert 1.0 <= geo["sectors_per_voxel_mean_floor"] <= 16.0
+
     def test_checks_and_report_render(self, data):
         from semantic_mapping.study import render, study_checks
 

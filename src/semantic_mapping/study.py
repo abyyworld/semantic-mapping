@@ -63,10 +63,14 @@ def geometry_stats(config: RunConfig) -> dict:
     _, frames = geometry_for(config)
     voxels = np.concatenate([f.hit_voxels for f in frames])
     sectors = np.concatenate([f.hit_octants for f in frames]).astype(np.int64)
-    _, per_voxel = np.unique(voxels, return_counts=True)
+    labels = np.concatenate([f.hit_labels for f in frames]).astype(np.int64)
+    _, first_hit, per_voxel = np.unique(voxels, return_index=True, return_counts=True)
     pairs = np.unique(voxels * N_SECTORS + sectors)
     _, sectors_per_voxel = np.unique(pairs // N_SECTORS, return_counts=True)
-    return {
+    # A voxel's true class does not depend on which ray hit it, so the first hit's
+    # label is the voxel's label. Both arrays are sorted by voxel index.
+    voxel_class = labels[first_hit]
+    stats = {
         "observed_voxels": int(per_voxel.size),
         "observations_per_voxel_mean": round(float(per_voxel.mean()), 6),
         "observations_per_voxel_median": float(np.median(per_voxel)),
@@ -74,6 +78,18 @@ def geometry_stats(config: RunConfig) -> dict:
         "sectors_per_voxel_median": float(np.median(sectors_per_voxel)),
         "share_seen_from_one_sector": round(float((sectors_per_voxel == 1).mean()), 6),
     }
+    # Per class, so that claims about which classes are seen from fewer
+    # directions can be checked rather than asserted.
+    for index, name in enumerate(CLASS_NAMES, start=1):
+        mask = voxel_class == index
+        if mask.any():
+            stats[f"sectors_per_voxel_mean_{name}"] = round(
+                float(sectors_per_voxel[mask].mean()), 6
+            )
+            stats[f"share_seen_from_one_sector_{name}"] = round(
+                float((sectors_per_voxel[mask] == 1).mean()), 6
+            )
+    return stats
 
 
 def run_study(base: RunConfig, seeds: list[int]) -> dict:
@@ -157,6 +173,18 @@ def _geometry_rows(data: dict) -> list[str]:
     return rows
 
 
+def _geometry_class_rows(data: dict) -> list[str]:
+    rows = []
+    for name in CLASS_NAMES:
+        geo = [data["geometry"][s] for s in map(str, data["seeds"])]
+        if not all(f"sectors_per_voxel_mean_{name}" in g for g in geo):
+            continue
+        sectors = mean(g[f"sectors_per_voxel_mean_{name}"] for g in geo)
+        single = mean(g[f"share_seen_from_one_sector_{name}"] for g in geo)
+        rows.append(f"| {name} | {sectors:.2f} | {single:.2f} |")
+    return rows
+
+
 def render(data: dict) -> str:
     """The study as markdown. Every number is computed from `data`."""
     n = len(data["seeds"])
@@ -176,6 +204,12 @@ def render(data: dict) -> str:
         "| quantity | mean over seeds | range |",
         "| --- | ---: | ---: |",
         *_geometry_rows(data),
+        "",
+        "By true class of the voxel (mean over seeds of the per-seed value):",
+        "",
+        "| class | distinct sectors per voxel (mean) | share seen from a single sector |",
+        "| --- | ---: | ---: |",
+        *_geometry_class_rows(data),
         "",
         "## All configurations",
         "",
@@ -353,6 +387,14 @@ def compare_to_committed(fresh: dict, committed: dict, tol: float = 1e-6) -> lis
             for key in METRICS:
                 if not math.isclose(got[key], metrics[key], abs_tol=tol):
                     problems.append(f"seed {s} {tag} {key}: {got[key]} vs committed {metrics[key]}")
+            for cls, value in metrics.get("per_class_iou", {}).items():
+                fresh_value = got["per_class_iou"].get(cls)
+                if (value is None) != (fresh_value is None) or (
+                    value is not None and not math.isclose(fresh_value, value, abs_tol=tol)
+                ):
+                    problems.append(
+                        f"seed {s} {tag} per-class IoU {cls}: {fresh_value} vs committed {value}"
+                    )
     return problems
 
 

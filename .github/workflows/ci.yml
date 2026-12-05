@@ -209,6 +209,11 @@ jobs:
       - name: The image runs the gate with no arguments
         run: docker run --rm semantic-mapping:ci
 
+      - name: The image reproduces the committed multi-seed study
+        run: |
+          docker run --rm semantic-mapping:ci \
+            study --scene conf/scenes/room_v1.yaml --expect study/study.json
+
       - name: The image writes results to a mounted volume
         run: |
           # The image runs as uid 1000 (mapper) and the Dockerfile chowns

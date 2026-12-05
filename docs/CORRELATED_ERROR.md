@@ -97,16 +97,22 @@ Per-class IoU loss, `independent:0.85` minus `viewbias:0.85`, over ten seeds:
 | sd | 0.046 | 0.032 | 0.121 | 0.084 | 0.193 | 0.108 |
 | seeds worse | 9/10 | 10/10 | 10/10 | 9/10 | 8/10 | 10/10 |
 
-Floors and walls are large surfaces observed from many sectors, so correlated
-error is partly averaged and they degrade less. The free-standing objects are
-seen from a narrow wedge of directions and lose roughly twice as much on
-average. The per-class effect is noisy: which pairs get corrupted is a discrete
-draw, and on seed 0 alone `shelf` even improved (+0.05). That is why the CI
-gates are written on mIoU and ECE, not on any single class.
+The free-standing object classes lose roughly twice as much IoU on average as
+floor and wall. This is *not* explained by viewing diversity: per class, voxels
+are seen from a similar number of distinct sectors (means of 2.2 to 2.5 for
+every class, and floor has the largest share seen from a single sector, 0.34;
+see the per-class table in [`study/STUDY.md`](../study/STUDY.md)). A plausible
+explanation, not tested here, is class size: floor and wall voxels far
+outnumber object voxels, so the same share of mislabelled floor or wall voxels
+adds many false positives to a small object class's IoU while barely denting
+the large class's own. The per-class effect is also noisy: which pairs get
+corrupted is a discrete draw, and on seed 0 alone `shelf` even improved
+(+0.05). That is why the CI gates are written on mIoU and ECE, not on any
+single class.
 
-The practical reading is that the classes a manipulation-oriented semantic map
-exists for (small objects to grasp or avoid) are the ones hurt most, while the
-classes that dominate voxel counts are hurt least.
+If the pattern held for real detectors, the classes a manipulation-oriented
+semantic map exists for (small objects to grasp or avoid) would be the ones
+hurt most, but this synthetic study does not establish that.
 
 ## A crude mitigation
 

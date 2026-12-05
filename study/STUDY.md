@@ -18,6 +18,17 @@ Detector-independent, from the rays alone.
 | distinct sectors per voxel (median) | 2.00 | 2.00 to 2.00 |
 | share of voxels seen from a single sector | 0.22 | 0.18 to 0.28 |
 
+By true class of the voxel (mean over seeds of the per-seed value):
+
+| class | distinct sectors per voxel (mean) | share seen from a single sector |
+| --- | ---: | ---: |
+| floor | 2.43 | 0.34 |
+| wall | 2.17 | 0.15 |
+| table | 2.48 | 0.25 |
+| chair | 2.41 | 0.24 |
+| shelf | 2.42 | 0.25 |
+| box | 2.32 | 0.33 |
+
 ## All configurations
 
 | tag | detector | fusion | frame acc | mIoU | mIoU (obs) | ECE | mean conf |
