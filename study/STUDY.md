@@ -28,8 +28,8 @@ Detector-independent, from the rays alone.
 | `mixed85_rho50` | `mixed:0.85:0.5` | bayes | 0.8499 ± 0.0014 | 0.536 ± 0.028 | 0.750 ± 0.053 | 0.059 ± 0.009 | 0.953 ± 0.007 |
 | `mixed85_rho75` | `mixed:0.85:0.75` | bayes | 0.8501 ± 0.0009 | 0.514 ± 0.030 | 0.705 ± 0.054 | 0.080 ± 0.013 | 0.954 ± 0.006 |
 | `viewbias85` | `viewbias:0.85` | bayes | 0.8504 ± 0.0006 | 0.479 ± 0.030 | 0.639 ± 0.042 | 0.098 ± 0.010 | 0.956 ± 0.004 |
-| `independent85_sector` | `independent:0.85` | bayes_sector | 0.8500 ± 0.0011 | 0.594 ± 0.029 | 0.840 ± 0.012 | 0.117 ± 0.010 | 0.850 ± 0.011 |
-| `viewbias85_sector` | `viewbias:0.85` | bayes_sector | 0.8504 ± 0.0006 | 0.537 ± 0.045 | 0.750 ± 0.054 | 0.099 ± 0.026 | 0.844 ± 0.011 |
+| `independent85_sector` | `independent:0.85` | bayes_sector | 0.8500 ± 0.0011 | 0.594 ± 0.029 | 0.840 ± 0.011 | 0.117 ± 0.010 | 0.850 ± 0.011 |
+| `viewbias85_sector` | `viewbias:0.85` | bayes_sector | 0.8504 ± 0.0006 | 0.536 ± 0.045 | 0.750 ± 0.054 | 0.099 ± 0.026 | 0.844 ± 0.011 |
 
 ## Paired differences
 
@@ -41,7 +41,7 @@ difference has the stated sign.
 | independent85 - viewbias85 (matched accuracy) | semantic_miou | +0.142 | 0.025 | +0.109 | +0.184 | 10/10 |
 | viewbias85 - independent85 (matched accuracy) | ece | +0.067 | 0.012 | +0.047 | +0.084 | 10/10 |
 | independent70 - viewbias85 (15 points less accurate) | semantic_miou | +0.069 | 0.024 | +0.026 | +0.104 | 10/10 |
-| viewbias85_sector - viewbias85 (mitigation, correlated) | semantic_miou | +0.058 | 0.029 | +0.022 | +0.117 | 10/10 |
+| viewbias85_sector - viewbias85 (mitigation, correlated) | semantic_miou | +0.058 | 0.029 | +0.022 | +0.118 | 10/10 |
 | independent85_sector - independent85 (mitigation cost, independent) | semantic_miou | -0.026 | 0.005 | -0.032 | -0.018 | 10/10 |
 
 ## The correlation dial (85% frame accuracy throughout)

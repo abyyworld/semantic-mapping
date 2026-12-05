@@ -245,32 +245,32 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.848865,
-    "semantic_miou": 0.594524,
-    "semantic_miou_observed": 0.847061,
-    "ece": 0.103252,
+    "semantic_miou": 0.594539,
+    "semantic_miou_observed": 0.847417,
+    "ece": 0.103349,
     "mean_confidence": 0.866959,
     "n_observations": 77864,
     "per_class_iou": {
-     "floor": 0.833121,
-     "wall": 0.952491,
-     "table": 0.458564,
+     "floor": 0.833163,
+     "wall": 0.952655,
+     "table": 0.45941,
      "chair": 0.421986,
      "shelf": 0.48184,
-     "box": 0.419142
+     "box": 0.418182
     }
    },
    "viewbias85_sector": {
     "frame_accuracy": 0.850239,
-    "semantic_miou": 0.546868,
-    "semantic_miou_observed": 0.786475,
-    "ece": 0.094762,
+    "semantic_miou": 0.546621,
+    "semantic_miou_observed": 0.786232,
+    "ece": 0.094859,
     "mean_confidence": 0.842236,
     "n_observations": 77864,
     "per_class_iou": {
-     "floor": 0.760036,
+     "floor": 0.759693,
      "wall": 0.881995,
      "table": 0.420593,
-     "chair": 0.363799,
+     "chair": 0.362657,
      "shelf": 0.527322,
      "box": 0.327465
     }
@@ -375,18 +375,18 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.849057,
-    "semantic_miou": 0.593596,
-    "semantic_miou_observed": 0.829426,
-    "ece": 0.114527,
+    "semantic_miou": 0.594118,
+    "semantic_miou_observed": 0.830713,
+    "ece": 0.114821,
     "mean_confidence": 0.847098,
     "n_observations": 77864,
     "per_class_iou": {
-     "floor": 0.776002,
-     "wall": 0.937049,
+     "floor": 0.776509,
+     "wall": 0.937213,
      "table": 0.493392,
-     "chair": 0.494475,
-     "shelf": 0.472296,
-     "box": 0.388363
+     "chair": 0.495159,
+     "shelf": 0.473545,
+     "box": 0.388889
     }
    },
    "viewbias85_sector": {
@@ -505,34 +505,34 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.85032,
-    "semantic_miou": 0.545083,
-    "semantic_miou_observed": 0.84705,
-    "ece": 0.112851,
+    "semantic_miou": 0.545403,
+    "semantic_miou_observed": 0.847908,
+    "ece": 0.113143,
     "mean_confidence": 0.851914,
     "n_observations": 77866,
     "per_class_iou": {
-     "floor": 0.765957,
-     "wall": 0.945715,
-     "table": 0.365034,
+     "floor": 0.766211,
+     "wall": 0.946199,
+     "table": 0.365385,
      "chair": 0.450382,
      "shelf": 0.285908,
-     "box": 0.457505
+     "box": 0.458333
     }
    },
    "viewbias85_sector": {
     "frame_accuracy": 0.85032,
-    "semantic_miou": 0.448059,
-    "semantic_miou_observed": 0.670203,
-    "ece": 0.05693,
+    "semantic_miou": 0.447335,
+    "semantic_miou_observed": 0.668989,
+    "ece": 0.056638,
     "mean_confidence": 0.867648,
     "n_observations": 77866,
     "per_class_iou": {
-     "floor": 0.685902,
+     "floor": 0.685382,
      "wall": 0.927858,
-     "table": 0.302214,
+     "table": 0.301251,
      "chair": 0.281005,
      "shelf": 0.21813,
-     "box": 0.273247
+     "box": 0.270386
     }
    }
   },
@@ -635,31 +635,31 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.849443,
-    "semantic_miou": 0.622321,
-    "semantic_miou_observed": 0.825306,
-    "ece": 0.105994,
+    "semantic_miou": 0.622462,
+    "semantic_miou_observed": 0.825708,
+    "ece": 0.106071,
     "mean_confidence": 0.864402,
     "n_observations": 77864,
     "per_class_iou": {
-     "floor": 0.834098,
-     "wall": 0.954299,
+     "floor": 0.83414,
+     "wall": 0.954134,
      "table": 0.450311,
-     "chair": 0.476673,
+     "chair": 0.477642,
      "shelf": 0.522727,
      "box": 0.495816
     }
    },
    "viewbias85_sector": {
     "frame_accuracy": 0.850136,
-    "semantic_miou": 0.61192,
-    "semantic_miou_observed": 0.83074,
+    "semantic_miou": 0.612422,
+    "semantic_miou_observed": 0.832861,
     "ece": 0.146191,
     "mean_confidence": 0.838118,
     "n_observations": 77864,
     "per_class_iou": {
      "floor": 0.87552,
-     "wall": 0.965943,
-     "table": 0.45977,
+     "wall": 0.965149,
+     "table": 0.463576,
      "chair": 0.519916,
      "shelf": 0.318919,
      "box": 0.531453
@@ -765,34 +765,34 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.848831,
-    "semantic_miou": 0.57119,
-    "semantic_miou_observed": 0.821271,
+    "semantic_miou": 0.571276,
+    "semantic_miou_observed": 0.821602,
     "ece": 0.136994,
     "mean_confidence": 0.828016,
     "n_observations": 78323,
     "per_class_iou": {
-     "floor": 0.769954,
+     "floor": 0.769759,
      "wall": 0.938188,
      "table": 0.42596,
      "chair": 0.456456,
      "shelf": 0.417391,
-     "box": 0.419192
+     "box": 0.419899
     }
    },
    "viewbias85_sector": {
     "frame_accuracy": 0.850734,
-    "semantic_miou": 0.522292,
-    "semantic_miou_observed": 0.735687,
-    "ece": 0.096915,
+    "semantic_miou": 0.521954,
+    "semantic_miou_observed": 0.73504,
+    "ece": 0.096817,
     "mean_confidence": 0.837275,
     "n_observations": 78323,
     "per_class_iou": {
      "floor": 0.707156,
-     "wall": 0.920756,
+     "wall": 0.92061,
      "table": 0.366242,
      "chair": 0.42585,
      "shelf": 0.559322,
-     "box": 0.154426
+     "box": 0.152542
     }
    }
   },
@@ -895,14 +895,14 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.849871,
-    "semantic_miou": 0.618108,
-    "semantic_miou_observed": 0.841641,
-    "ece": 0.113989,
+    "semantic_miou": 0.618046,
+    "semantic_miou_observed": 0.841568,
+    "ece": 0.113893,
     "mean_confidence": 0.854554,
     "n_observations": 77953,
     "per_class_iou": {
-     "floor": 0.817374,
-     "wall": 0.952937,
+     "floor": 0.817166,
+     "wall": 0.952773,
      "table": 0.508564,
      "chair": 0.468019,
      "shelf": 0.524444,
@@ -911,16 +911,16 @@
    },
    "viewbias85_sector": {
     "frame_accuracy": 0.850025,
-    "semantic_miou": 0.589531,
-    "semantic_miou_observed": 0.770848,
-    "ece": 0.116013,
+    "semantic_miou": 0.588598,
+    "semantic_miou_observed": 0.769409,
+    "ece": 0.115767,
     "mean_confidence": 0.834212,
     "n_observations": 77953,
     "per_class_iou": {
      "floor": 0.821447,
-     "wall": 0.938636,
-     "table": 0.307782,
-     "chair": 0.403008,
+     "wall": 0.938027,
+     "table": 0.304297,
+     "chair": 0.401504,
      "shelf": 0.672414,
      "box": 0.393899
     }
@@ -1025,15 +1025,15 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.849606,
-    "semantic_miou": 0.593692,
-    "semantic_miou_observed": 0.848154,
-    "ece": 0.115173,
+    "semantic_miou": 0.593879,
+    "semantic_miou_observed": 0.848575,
+    "ece": 0.11527,
     "mean_confidence": 0.849349,
     "n_observations": 78115,
     "per_class_iou": {
      "floor": 0.78362,
-     "wall": 0.943768,
-     "table": 0.495164,
+     "wall": 0.943933,
+     "table": 0.496124,
      "chair": 0.4279,
      "shelf": 0.451613,
      "box": 0.460087
@@ -1041,17 +1041,17 @@
    },
    "viewbias85_sector": {
     "frame_accuracy": 0.851923,
-    "semantic_miou": 0.538029,
-    "semantic_miou_observed": 0.774261,
-    "ece": 0.074482,
+    "semantic_miou": 0.538457,
+    "semantic_miou_observed": 0.775312,
+    "ece": 0.07458,
     "mean_confidence": 0.858463,
     "n_observations": 78115,
     "per_class_iou": {
      "floor": 0.71883,
      "wall": 0.903268,
      "table": 0.410256,
-     "chair": 0.362862,
-     "shelf": 0.372685,
+     "chair": 0.364566,
+     "shelf": 0.37355,
      "box": 0.46027
     }
    }
@@ -1155,14 +1155,14 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.851693,
-    "semantic_miou": 0.630357,
-    "semantic_miou_observed": 0.856815,
-    "ece": 0.11993,
+    "semantic_miou": 0.630425,
+    "semantic_miou_observed": 0.856891,
+    "ece": 0.120026,
     "mean_confidence": 0.84855,
     "n_observations": 77933,
     "per_class_iou": {
-     "floor": 0.810708,
-     "wall": 0.947715,
+     "floor": 0.810962,
+     "wall": 0.94787,
      "table": 0.35964,
      "chair": 0.552987,
      "shelf": 0.575439,
@@ -1285,31 +1285,31 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.851444,
-    "semantic_miou": 0.616214,
-    "semantic_miou_observed": 0.835881,
-    "ece": 0.12545,
+    "semantic_miou": 0.616554,
+    "semantic_miou_observed": 0.836578,
+    "ece": 0.125547,
     "mean_confidence": 0.842044,
     "n_observations": 78556,
     "per_class_iou": {
-     "floor": 0.825679,
+     "floor": 0.825933,
      "wall": 0.943238,
      "table": 0.565632,
      "chair": 0.460432,
      "shelf": 0.432606,
-     "box": 0.469697
+     "box": 0.471483
     }
    },
    "viewbias85_sector": {
     "frame_accuracy": 0.850107,
-    "semantic_miou": 0.505943,
-    "semantic_miou_observed": 0.694321,
-    "ece": 0.087226,
+    "semantic_miou": 0.505524,
+    "semantic_miou_observed": 0.693751,
+    "ece": 0.087323,
     "mean_confidence": 0.831588,
     "n_observations": 78556,
     "per_class_iou": {
      "floor": 0.728603,
-     "wall": 0.845136,
-     "table": 0.290476,
+     "wall": 0.845,
+     "table": 0.288095,
      "chair": 0.384615,
      "shelf": 0.451303,
      "box": 0.335526
@@ -1415,17 +1415,17 @@
    },
    "independent85_sector": {
     "frame_accuracy": 0.851264,
-    "semantic_miou": 0.555207,
-    "semantic_miou_observed": 0.847003,
-    "ece": 0.1191,
+    "semantic_miou": 0.555382,
+    "semantic_miou_observed": 0.847564,
+    "ece": 0.119197,
     "mean_confidence": 0.846987,
     "n_observations": 78024,
     "per_class_iou": {
-     "floor": 0.777269,
+     "floor": 0.777524,
      "wall": 0.941631,
      "table": 0.482022,
      "chair": 0.29716,
-     "shelf": 0.396794,
+     "shelf": 0.39759,
      "box": 0.436364
     }
    },

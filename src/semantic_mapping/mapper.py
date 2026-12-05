@@ -127,12 +127,18 @@ class VoxelMap:
             labels[seen] = (posterior.argmax(axis=1) + 1).astype(np.int8)
             confidence[seen] = posterior.max(axis=1)
         elif cfg.fusion == "bayes_sector":
-            counts = self.sector_counts[seen].astype(np.float64)  # (V, S, K observed)
+            # Under the symmetric confusion model, log P(z | c) is a constant plus
+            # `gain` when z == c, so a sector's mean log-likelihood for class c is
+            # a constant plus gain * (share of that sector's labels that were c).
+            # Computing it this way, elementwise rather than through a matrix
+            # product, keeps the result bit-identical across BLAS builds: ties
+            # between classes are common here and must break the same way on
+            # every platform for the committed study to reproduce.
+            counts = self.sector_counts[seen].astype(np.float64)  # (V, S, K)
             n = counts.sum(axis=2, keepdims=True)  # (V, S, 1)
-            # Sum over observed labels z of count * log P(z | c), per sector.
-            logl = counts @ self._log_conf.T  # (V, S, K true)
-            mean_logl = np.divide(logl, n, out=np.zeros_like(logl), where=n > 0)
-            posterior = _softmax(mean_logl.sum(axis=1))
+            share = np.divide(counts, n, out=np.zeros_like(counts), where=n > 0)
+            gain = self._log_conf[0, 0] - self._log_conf[0, 1]
+            posterior = _softmax(gain * share.sum(axis=1))
             labels[seen] = (posterior.argmax(axis=1) + 1).astype(np.int8)
             confidence[seen] = posterior.max(axis=1)
         elif cfg.fusion == "majority":
