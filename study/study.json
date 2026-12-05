@@ -1,0 +1,1450 @@
+{
+ "scene": {
+  "assumed_accuracy": 0.7,
+  "grid": [
+   64,
+   64,
+   24
+  ],
+  "voxel_size": 0.1,
+  "n_objects": 10,
+  "n_waypoints": 12,
+  "yaws_per_waypoint": 4,
+  "orbit_radius": 2.0,
+  "camera_height": 1.2,
+  "image_width": 48,
+  "image_height": 36,
+  "hfov_deg": 90.0,
+  "max_range": 8.0
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "configs": {
+  "independent70": {
+   "detector": "independent:0.7",
+   "fusion": "bayes"
+  },
+  "independent85": {
+   "detector": "independent:0.85",
+   "fusion": "bayes"
+  },
+  "mixed85_rho25": {
+   "detector": "mixed:0.85:0.25",
+   "fusion": "bayes"
+  },
+  "mixed85_rho50": {
+   "detector": "mixed:0.85:0.5",
+   "fusion": "bayes"
+  },
+  "mixed85_rho75": {
+   "detector": "mixed:0.85:0.75",
+   "fusion": "bayes"
+  },
+  "viewbias85": {
+   "detector": "viewbias:0.85",
+   "fusion": "bayes"
+  },
+  "independent85_sector": {
+   "detector": "independent:0.85",
+   "fusion": "bayes_sector"
+  },
+  "viewbias85_sector": {
+   "detector": "viewbias:0.85",
+   "fusion": "bayes_sector"
+  }
+ },
+ "geometry": {
+  "0": {
+   "observed_voxels": 10306,
+   "observations_per_voxel_mean": 7.555211,
+   "observations_per_voxel_median": 6.0,
+   "sectors_per_voxel_mean": 2.405298,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.176499
+  },
+  "1": {
+   "observed_voxels": 10215,
+   "observations_per_voxel_mean": 7.622516,
+   "observations_per_voxel_median": 5.0,
+   "sectors_per_voxel_mean": 2.263828,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.226725
+  },
+  "2": {
+   "observed_voxels": 10274,
+   "observations_per_voxel_mean": 7.578937,
+   "observations_per_voxel_median": 6.0,
+   "sectors_per_voxel_mean": 2.325579,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.228051
+  },
+  "3": {
+   "observed_voxels": 10235,
+   "observations_per_voxel_mean": 7.607621,
+   "observations_per_voxel_median": 6.0,
+   "sectors_per_voxel_mean": 2.364924,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.182706
+  },
+  "4": {
+   "observed_voxels": 10209,
+   "observations_per_voxel_mean": 7.671956,
+   "observations_per_voxel_median": 5.0,
+   "sectors_per_voxel_mean": 2.169556,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.280929
+  },
+  "5": {
+   "observed_voxels": 10427,
+   "observations_per_voxel_mean": 7.476072,
+   "observations_per_voxel_median": 6.0,
+   "sectors_per_voxel_mean": 2.286851,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.197564
+  },
+  "6": {
+   "observed_voxels": 10260,
+   "observations_per_voxel_mean": 7.613548,
+   "observations_per_voxel_median": 5.0,
+   "sectors_per_voxel_mean": 2.226706,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.210526
+  },
+  "7": {
+   "observed_voxels": 10406,
+   "observations_per_voxel_mean": 7.489237,
+   "observations_per_voxel_median": 6.0,
+   "sectors_per_voxel_mean": 2.286565,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.227177
+  },
+  "8": {
+   "observed_voxels": 10275,
+   "observations_per_voxel_mean": 7.645353,
+   "observations_per_voxel_median": 5.0,
+   "sectors_per_voxel_mean": 2.224818,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.238637
+  },
+  "9": {
+   "observed_voxels": 10269,
+   "observations_per_voxel_mean": 7.598013,
+   "observations_per_voxel_median": 5.0,
+   "sectors_per_voxel_mean": 2.24608,
+   "sectors_per_voxel_median": 2.0,
+   "share_seen_from_one_sector": 0.226507
+  }
+ },
+ "per_seed": {
+  "0": {
+   "independent70": {
+    "frame_accuracy": 0.699386,
+    "semantic_miou": 0.559536,
+    "semantic_miou_observed": 0.76911,
+    "ece": 0.028194,
+    "mean_confidence": 0.921012,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.793726,
+     "wall": 0.925865,
+     "table": 0.425676,
+     "chair": 0.384488,
+     "shelf": 0.452656,
+     "box": 0.374803
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.848865,
+    "semantic_miou": 0.616686,
+    "semantic_miou_observed": 0.902604,
+    "ece": 0.023461,
+    "mean_confidence": 0.958941,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.847636,
+     "wall": 0.966743,
+     "table": 0.480076,
+     "chair": 0.449168,
+     "shelf": 0.518135,
+     "box": 0.438356
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.849533,
+    "semantic_miou": 0.540799,
+    "semantic_miou_observed": 0.739687,
+    "ece": 0.033491,
+    "mean_confidence": 0.962494,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.846663,
+     "wall": 0.970666,
+     "table": 0.339535,
+     "chair": 0.267161,
+     "shelf": 0.532468,
+     "box": 0.288303
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.849879,
+    "semantic_miou": 0.540579,
+    "semantic_miou_observed": 0.763652,
+    "ece": 0.049723,
+    "mean_confidence": 0.965741,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.780243,
+     "wall": 0.915076,
+     "table": 0.384083,
+     "chair": 0.35568,
+     "shelf": 0.537037,
+     "box": 0.271357
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.85011,
+    "semantic_miou": 0.524145,
+    "semantic_miou_observed": 0.7173,
+    "ece": 0.077798,
+    "mean_confidence": 0.961765,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.791519,
+     "wall": 0.874299,
+     "table": 0.393673,
+     "chair": 0.237923,
+     "shelf": 0.552846,
+     "box": 0.294613
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850239,
+    "semantic_miou": 0.502205,
+    "semantic_miou_observed": 0.673789,
+    "ece": 0.09952,
+    "mean_confidence": 0.962027,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.792568,
+     "wall": 0.831379,
+     "table": 0.268496,
+     "chair": 0.244143,
+     "shelf": 0.569863,
+     "box": 0.30678
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.848865,
+    "semantic_miou": 0.594524,
+    "semantic_miou_observed": 0.847061,
+    "ece": 0.103252,
+    "mean_confidence": 0.866959,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.833121,
+     "wall": 0.952491,
+     "table": 0.458564,
+     "chair": 0.421986,
+     "shelf": 0.48184,
+     "box": 0.419142
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850239,
+    "semantic_miou": 0.546868,
+    "semantic_miou_observed": 0.786475,
+    "ece": 0.094762,
+    "mean_confidence": 0.842236,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.760036,
+     "wall": 0.881995,
+     "table": 0.420593,
+     "chair": 0.363799,
+     "shelf": 0.527322,
+     "box": 0.327465
+    }
+   }
+  },
+  "1": {
+   "independent70": {
+    "frame_accuracy": 0.699091,
+    "semantic_miou": 0.53641,
+    "semantic_miou_observed": 0.724753,
+    "ece": 0.031466,
+    "mean_confidence": 0.903007,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.719098,
+     "wall": 0.908914,
+     "table": 0.39434,
+     "chair": 0.446565,
+     "shelf": 0.390777,
+     "box": 0.358768
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.849057,
+    "semantic_miou": 0.625447,
+    "semantic_miou_observed": 0.899597,
+    "ece": 0.032396,
+    "mean_confidence": 0.945714,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.790525,
+     "wall": 0.959086,
+     "table": 0.547393,
+     "chair": 0.522111,
+     "shelf": 0.52907,
+     "box": 0.404494
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.849301,
+    "semantic_miou": 0.572919,
+    "semantic_miou_observed": 0.810838,
+    "ece": 0.034528,
+    "mean_confidence": 0.948149,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.728018,
+     "wall": 0.962646,
+     "table": 0.554502,
+     "chair": 0.512535,
+     "shelf": 0.252475,
+     "box": 0.427338
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.848916,
+    "semantic_miou": 0.517944,
+    "semantic_miou_observed": 0.713274,
+    "ece": 0.065973,
+    "mean_confidence": 0.948105,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.744,
+     "wall": 0.910735,
+     "table": 0.297927,
+     "chair": 0.524011,
+     "shelf": 0.223154,
+     "box": 0.407837
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.850175,
+    "semantic_miou": 0.504887,
+    "semantic_miou_observed": 0.654896,
+    "ece": 0.091023,
+    "mean_confidence": 0.947293,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.754272,
+     "wall": 0.872544,
+     "table": 0.301837,
+     "chair": 0.526241,
+     "shelf": 0.270035,
+     "box": 0.304393
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850021,
+    "semantic_miou": 0.471433,
+    "semantic_miou_observed": 0.608737,
+    "ece": 0.102842,
+    "mean_confidence": 0.951747,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.749108,
+     "wall": 0.879669,
+     "table": 0.278976,
+     "chair": 0.477762,
+     "shelf": 0.135314,
+     "box": 0.307772
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.849057,
+    "semantic_miou": 0.593596,
+    "semantic_miou_observed": 0.829426,
+    "ece": 0.114527,
+    "mean_confidence": 0.847098,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.776002,
+     "wall": 0.937049,
+     "table": 0.493392,
+     "chair": 0.494475,
+     "shelf": 0.472296,
+     "box": 0.388363
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850021,
+    "semantic_miou": 0.55481,
+    "semantic_miou_observed": 0.773098,
+    "ece": 0.109728,
+    "mean_confidence": 0.845632,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.775951,
+     "wall": 0.944408,
+     "table": 0.407986,
+     "chair": 0.52123,
+     "shelf": 0.250513,
+     "box": 0.428775
+    }
+   }
+  },
+  "2": {
+   "independent70": {
+    "frame_accuracy": 0.700961,
+    "semantic_miou": 0.510639,
+    "semantic_miou_observed": 0.763056,
+    "ece": 0.034575,
+    "mean_confidence": 0.901584,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.713861,
+     "wall": 0.914029,
+     "table": 0.333938,
+     "chair": 0.395184,
+     "shelf": 0.278497,
+     "box": 0.428325
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.85032,
+    "semantic_miou": 0.563225,
+    "semantic_miou_observed": 0.899736,
+    "ece": 0.032834,
+    "mean_confidence": 0.944877,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.779683,
+     "wall": 0.961311,
+     "table": 0.37793,
+     "chair": 0.473016,
+     "shelf": 0.307263,
+     "box": 0.480151
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.848201,
+    "semantic_miou": 0.518409,
+    "semantic_miou_observed": 0.813219,
+    "ece": 0.044143,
+    "mean_confidence": 0.943818,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.712423,
+     "wall": 0.965932,
+     "table": 0.369307,
+     "chair": 0.459248,
+     "shelf": 0.304286,
+     "box": 0.299261
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.847032,
+    "semantic_miou": 0.479694,
+    "semantic_miou_observed": 0.721657,
+    "ece": 0.056162,
+    "mean_confidence": 0.949106,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.721438,
+     "wall": 0.96113,
+     "table": 0.287984,
+     "chair": 0.443131,
+     "shelf": 0.242511,
+     "box": 0.221968
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.848637,
+    "semantic_miou": 0.454877,
+    "semantic_miou_observed": 0.697801,
+    "ece": 0.076713,
+    "mean_confidence": 0.950334,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.636249,
+     "wall": 0.920398,
+     "table": 0.206827,
+     "chair": 0.459418,
+     "shelf": 0.281977,
+     "box": 0.224396
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.85032,
+    "semantic_miou": 0.40713,
+    "semantic_miou_observed": 0.576566,
+    "ece": 0.087269,
+    "mean_confidence": 0.954519,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.649545,
+     "wall": 0.924249,
+     "table": 0.202885,
+     "chair": 0.269865,
+     "shelf": 0.186301,
+     "box": 0.209932
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.85032,
+    "semantic_miou": 0.545083,
+    "semantic_miou_observed": 0.84705,
+    "ece": 0.112851,
+    "mean_confidence": 0.851914,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.765957,
+     "wall": 0.945715,
+     "table": 0.365034,
+     "chair": 0.450382,
+     "shelf": 0.285908,
+     "box": 0.457505
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.85032,
+    "semantic_miou": 0.448059,
+    "semantic_miou_observed": 0.670203,
+    "ece": 0.05693,
+    "mean_confidence": 0.867648,
+    "n_observations": 77866,
+    "per_class_iou": {
+     "floor": 0.685902,
+     "wall": 0.927858,
+     "table": 0.302214,
+     "chair": 0.281005,
+     "shelf": 0.21813,
+     "box": 0.273247
+    }
+   }
+  },
+  "3": {
+   "independent70": {
+    "frame_accuracy": 0.698538,
+    "semantic_miou": 0.579214,
+    "semantic_miou_observed": 0.749885,
+    "ece": 0.029755,
+    "mean_confidence": 0.917681,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.786787,
+     "wall": 0.933039,
+     "table": 0.422576,
+     "chair": 0.440454,
+     "shelf": 0.428571,
+     "box": 0.463855
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.849443,
+    "semantic_miou": 0.654619,
+    "semantic_miou_observed": 0.887492,
+    "ece": 0.025987,
+    "mean_confidence": 0.957111,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.848134,
+     "wall": 0.97039,
+     "table": 0.477564,
+     "chair": 0.504274,
+     "shelf": 0.6,
+     "box": 0.527352
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.850175,
+    "semantic_miou": 0.590325,
+    "semantic_miou_observed": 0.808306,
+    "ece": 0.042561,
+    "mean_confidence": 0.957166,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.855304,
+     "wall": 0.931732,
+     "table": 0.490939,
+     "chair": 0.519313,
+     "shelf": 0.241294,
+     "box": 0.503371
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.850239,
+    "semantic_miou": 0.569746,
+    "semantic_miou_observed": 0.791125,
+    "ece": 0.070683,
+    "mean_confidence": 0.956594,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.861908,
+     "wall": 0.887991,
+     "table": 0.504983,
+     "chair": 0.512245,
+     "shelf": 0.089985,
+     "box": 0.561364
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.850573,
+    "semantic_miou": 0.53442,
+    "semantic_miou_observed": 0.712562,
+    "ece": 0.075709,
+    "mean_confidence": 0.962182,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.868496,
+     "wall": 0.896762,
+     "table": 0.337248,
+     "chair": 0.56541,
+     "shelf": 0.145617,
+     "box": 0.392989
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850136,
+    "semantic_miou": 0.494533,
+    "semantic_miou_observed": 0.631194,
+    "ece": 0.101468,
+    "mean_confidence": 0.960615,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.873703,
+     "wall": 0.849038,
+     "table": 0.346284,
+     "chair": 0.341632,
+     "shelf": 0.114374,
+     "box": 0.442164
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.849443,
+    "semantic_miou": 0.622321,
+    "semantic_miou_observed": 0.825306,
+    "ece": 0.105994,
+    "mean_confidence": 0.864402,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.834098,
+     "wall": 0.954299,
+     "table": 0.450311,
+     "chair": 0.476673,
+     "shelf": 0.522727,
+     "box": 0.495816
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850136,
+    "semantic_miou": 0.61192,
+    "semantic_miou_observed": 0.83074,
+    "ece": 0.146191,
+    "mean_confidence": 0.838118,
+    "n_observations": 77864,
+    "per_class_iou": {
+     "floor": 0.87552,
+     "wall": 0.965943,
+     "table": 0.45977,
+     "chair": 0.519916,
+     "shelf": 0.318919,
+     "box": 0.531453
+    }
+   }
+  },
+  "4": {
+   "independent70": {
+    "frame_accuracy": 0.699718,
+    "semantic_miou": 0.52039,
+    "semantic_miou_observed": 0.718507,
+    "ece": 0.035206,
+    "mean_confidence": 0.895683,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.70468,
+     "wall": 0.899821,
+     "table": 0.386957,
+     "chair": 0.414938,
+     "shelf": 0.340351,
+     "box": 0.375594
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.848831,
+    "semantic_miou": 0.603297,
+    "semantic_miou_observed": 0.895259,
+    "ece": 0.037767,
+    "mean_confidence": 0.940977,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.77954,
+     "wall": 0.954762,
+     "table": 0.439888,
+     "chair": 0.497623,
+     "shelf": 0.5,
+     "box": 0.447972
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.849891,
+    "semantic_miou": 0.572829,
+    "semantic_miou_observed": 0.833702,
+    "ece": 0.039911,
+    "mean_confidence": 0.942284,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.723061,
+     "wall": 0.959822,
+     "table": 0.437383,
+     "chair": 0.340159,
+     "shelf": 0.495,
+     "box": 0.48155
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.849393,
+    "semantic_miou": 0.559196,
+    "semantic_miou_observed": 0.827926,
+    "ece": 0.056916,
+    "mean_confidence": 0.944104,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.643643,
+     "wall": 0.91509,
+     "table": 0.444444,
+     "chair": 0.351724,
+     "shelf": 0.542553,
+     "box": 0.457721
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.84878,
+    "semantic_miou": 0.539779,
+    "semantic_miou_observed": 0.771869,
+    "ece": 0.089804,
+    "mean_confidence": 0.94584,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.656049,
+     "wall": 0.862604,
+     "table": 0.329114,
+     "chair": 0.36,
+     "shelf": 0.558011,
+     "box": 0.472897
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850734,
+    "semantic_miou": 0.49469,
+    "semantic_miou_observed": 0.680662,
+    "ece": 0.099164,
+    "mean_confidence": 0.950963,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.664956,
+     "wall": 0.870112,
+     "table": 0.306069,
+     "chair": 0.358645,
+     "shelf": 0.576271,
+     "box": 0.19209
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.848831,
+    "semantic_miou": 0.57119,
+    "semantic_miou_observed": 0.821271,
+    "ece": 0.136994,
+    "mean_confidence": 0.828016,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.769954,
+     "wall": 0.938188,
+     "table": 0.42596,
+     "chair": 0.456456,
+     "shelf": 0.417391,
+     "box": 0.419192
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850734,
+    "semantic_miou": 0.522292,
+    "semantic_miou_observed": 0.735687,
+    "ece": 0.096915,
+    "mean_confidence": 0.837275,
+    "n_observations": 78323,
+    "per_class_iou": {
+     "floor": 0.707156,
+     "wall": 0.920756,
+     "table": 0.366242,
+     "chair": 0.42585,
+     "shelf": 0.559322,
+     "box": 0.154426
+    }
+   }
+  },
+  "5": {
+   "independent70": {
+    "frame_accuracy": 0.699229,
+    "semantic_miou": 0.570378,
+    "semantic_miou_observed": 0.754424,
+    "ece": 0.034099,
+    "mean_confidence": 0.907137,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.759513,
+     "wall": 0.921224,
+     "table": 0.469287,
+     "chair": 0.406993,
+     "shelf": 0.453488,
+     "box": 0.411765
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.849871,
+    "semantic_miou": 0.646141,
+    "semantic_miou_observed": 0.897648,
+    "ece": 0.030621,
+    "mean_confidence": 0.950582,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.8306,
+     "wall": 0.968889,
+     "table": 0.535714,
+     "chair": 0.487138,
+     "shelf": 0.594059,
+     "box": 0.460443
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.849794,
+    "semantic_miou": 0.588242,
+    "semantic_miou_observed": 0.782016,
+    "ece": 0.04336,
+    "mean_confidence": 0.949054,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.762003,
+     "wall": 0.960456,
+     "table": 0.463612,
+     "chair": 0.474026,
+     "shelf": 0.560847,
+     "box": 0.308511
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.850038,
+    "semantic_miou": 0.533616,
+    "semantic_miou_observed": 0.674408,
+    "ece": 0.052028,
+    "mean_confidence": 0.952078,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.765717,
+     "wall": 0.962734,
+     "table": 0.272977,
+     "chair": 0.365385,
+     "shelf": 0.518692,
+     "box": 0.316193
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.85032,
+    "semantic_miou": 0.525157,
+    "semantic_miou_observed": 0.654131,
+    "ece": 0.077509,
+    "mean_confidence": 0.954809,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.777663,
+     "wall": 0.92636,
+     "table": 0.284519,
+     "chair": 0.281734,
+     "shelf": 0.560976,
+     "box": 0.31969
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850025,
+    "semantic_miou": 0.509081,
+    "semantic_miou_observed": 0.620218,
+    "ece": 0.108385,
+    "mean_confidence": 0.954537,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.788467,
+     "wall": 0.868211,
+     "table": 0.200192,
+     "chair": 0.279279,
+     "shelf": 0.587629,
+     "box": 0.330709
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.849871,
+    "semantic_miou": 0.618108,
+    "semantic_miou_observed": 0.841641,
+    "ece": 0.113989,
+    "mean_confidence": 0.854554,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.817374,
+     "wall": 0.952937,
+     "table": 0.508564,
+     "chair": 0.468019,
+     "shelf": 0.524444,
+     "box": 0.437309
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850025,
+    "semantic_miou": 0.589531,
+    "semantic_miou_observed": 0.770848,
+    "ece": 0.116013,
+    "mean_confidence": 0.834212,
+    "n_observations": 77953,
+    "per_class_iou": {
+     "floor": 0.821447,
+     "wall": 0.938636,
+     "table": 0.307782,
+     "chair": 0.403008,
+     "shelf": 0.672414,
+     "box": 0.393899
+    }
+   }
+  },
+  "6": {
+   "independent70": {
+    "frame_accuracy": 0.69856,
+    "semantic_miou": 0.548245,
+    "semantic_miou_observed": 0.753838,
+    "ece": 0.036118,
+    "mean_confidence": 0.902548,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.727974,
+     "wall": 0.916856,
+     "table": 0.43266,
+     "chair": 0.389213,
+     "shelf": 0.397206,
+     "box": 0.425562
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.849606,
+    "semantic_miou": 0.61711,
+    "semantic_miou_observed": 0.902377,
+    "ece": 0.0314,
+    "mean_confidence": 0.946806,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.79821,
+     "wall": 0.961323,
+     "table": 0.537525,
+     "chair": 0.442122,
+     "shelf": 0.476298,
+     "box": 0.487179
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.851245,
+    "semantic_miou": 0.584583,
+    "semantic_miou_observed": 0.843047,
+    "ece": 0.031577,
+    "mean_confidence": 0.954173,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.806107,
+     "wall": 0.966787,
+     "table": 0.518828,
+     "chair": 0.384868,
+     "shelf": 0.360587,
+     "box": 0.47032
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.851155,
+    "semantic_miou": 0.56588,
+    "semantic_miou_observed": 0.822625,
+    "ece": 0.046086,
+    "mean_confidence": 0.954878,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.742237,
+     "wall": 0.911605,
+     "table": 0.53277,
+     "chair": 0.378333,
+     "shelf": 0.357447,
+     "box": 0.472892
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.850976,
+    "semantic_miou": 0.556476,
+    "semantic_miou_observed": 0.803526,
+    "ece": 0.047878,
+    "mean_confidence": 0.960195,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.75406,
+     "wall": 0.914628,
+     "table": 0.547414,
+     "chair": 0.355818,
+     "shelf": 0.327766,
+     "box": 0.439169
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.851923,
+    "semantic_miou": 0.495883,
+    "semantic_miou_observed": 0.6865,
+    "ece": 0.07842,
+    "mean_confidence": 0.957863,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.688136,
+     "wall": 0.920802,
+     "table": 0.25323,
+     "chair": 0.363946,
+     "shelf": 0.33758,
+     "box": 0.411602
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.849606,
+    "semantic_miou": 0.593692,
+    "semantic_miou_observed": 0.848154,
+    "ece": 0.115173,
+    "mean_confidence": 0.849349,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.78362,
+     "wall": 0.943768,
+     "table": 0.495164,
+     "chair": 0.4279,
+     "shelf": 0.451613,
+     "box": 0.460087
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.851923,
+    "semantic_miou": 0.538029,
+    "semantic_miou_observed": 0.774261,
+    "ece": 0.074482,
+    "mean_confidence": 0.858463,
+    "n_observations": 78115,
+    "per_class_iou": {
+     "floor": 0.71883,
+     "wall": 0.903268,
+     "table": 0.410256,
+     "chair": 0.362862,
+     "shelf": 0.372685,
+     "box": 0.46027
+    }
+   }
+  },
+  "7": {
+   "independent70": {
+    "frame_accuracy": 0.701936,
+    "semantic_miou": 0.574431,
+    "semantic_miou_observed": 0.755679,
+    "ece": 0.03151,
+    "mean_confidence": 0.911051,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.751741,
+     "wall": 0.919042,
+     "table": 0.334906,
+     "chair": 0.495622,
+     "shelf": 0.466877,
+     "box": 0.4784
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.851693,
+    "semantic_miou": 0.654384,
+    "semantic_miou_observed": 0.902794,
+    "ece": 0.027672,
+    "mean_confidence": 0.951955,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.821511,
+     "wall": 0.963128,
+     "table": 0.370071,
+     "chair": 0.578,
+     "shelf": 0.625,
+     "box": 0.568592
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.850795,
+    "semantic_miou": 0.55386,
+    "semantic_miou_observed": 0.7547,
+    "ece": 0.040596,
+    "mean_confidence": 0.958744,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.824373,
+     "wall": 0.959792,
+     "table": 0.381347,
+     "chair": 0.359489,
+     "shelf": 0.353135,
+     "box": 0.445026
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.850513,
+    "semantic_miou": 0.535194,
+    "semantic_miou_observed": 0.684779,
+    "ece": 0.06509,
+    "mean_confidence": 0.960418,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.830343,
+     "wall": 0.90494,
+     "table": 0.280942,
+     "chair": 0.371747,
+     "shelf": 0.369128,
+     "box": 0.454064
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.850808,
+    "semantic_miou": 0.499951,
+    "semantic_miou_observed": 0.626307,
+    "ece": 0.087817,
+    "mean_confidence": 0.959587,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.747168,
+     "wall": 0.915304,
+     "table": 0.291504,
+     "chair": 0.434783,
+     "shelf": 0.332155,
+     "box": 0.278794
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850423,
+    "semantic_miou": 0.47005,
+    "semantic_miou_observed": 0.578805,
+    "ece": 0.111599,
+    "mean_confidence": 0.960816,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.755487,
+     "wall": 0.865718,
+     "table": 0.258929,
+     "chair": 0.375451,
+     "shelf": 0.34296,
+     "box": 0.221754
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.851693,
+    "semantic_miou": 0.630357,
+    "semantic_miou_observed": 0.856815,
+    "ece": 0.11993,
+    "mean_confidence": 0.84855,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.810708,
+     "wall": 0.947715,
+     "table": 0.35964,
+     "chair": 0.552987,
+     "shelf": 0.575439,
+     "box": 0.535652
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850423,
+    "semantic_miou": 0.532396,
+    "semantic_miou_observed": 0.677597,
+    "ece": 0.081232,
+    "mean_confidence": 0.840929,
+    "n_observations": 77933,
+    "per_class_iou": {
+     "floor": 0.777636,
+     "wall": 0.915438,
+     "table": 0.292028,
+     "chair": 0.458333,
+     "shelf": 0.460581,
+     "box": 0.290361
+    }
+   }
+  },
+  "8": {
+   "independent70": {
+    "frame_accuracy": 0.701767,
+    "semantic_miou": 0.55821,
+    "semantic_miou_observed": 0.729528,
+    "ece": 0.03584,
+    "mean_confidence": 0.899968,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.757778,
+     "wall": 0.90915,
+     "table": 0.486486,
+     "chair": 0.401961,
+     "shelf": 0.401731,
+     "box": 0.392157
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.851444,
+    "semantic_miou": 0.647759,
+    "semantic_miou_observed": 0.901414,
+    "ece": 0.034044,
+    "mean_confidence": 0.946978,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.837859,
+     "wall": 0.961621,
+     "table": 0.604061,
+     "chair": 0.484288,
+     "shelf": 0.455154,
+     "box": 0.543568
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.849941,
+    "semantic_miou": 0.600636,
+    "semantic_miou_observed": 0.816191,
+    "ece": 0.035481,
+    "mean_confidence": 0.946959,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.801904,
+     "wall": 0.965262,
+     "table": 0.602564,
+     "chair": 0.486842,
+     "shelf": 0.428954,
+     "box": 0.31829
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.849343,
+    "semantic_miou": 0.555635,
+    "semantic_miou_observed": 0.749172,
+    "ece": 0.062614,
+    "mean_confidence": 0.94934,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.817265,
+     "wall": 0.919195,
+     "table": 0.342486,
+     "chair": 0.507692,
+     "shelf": 0.435135,
+     "box": 0.312039
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.849725,
+    "semantic_miou": 0.521006,
+    "semantic_miou_observed": 0.699908,
+    "ece": 0.084984,
+    "mean_confidence": 0.95279,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.750472,
+     "wall": 0.857001,
+     "table": 0.285311,
+     "chair": 0.485455,
+     "shelf": 0.435135,
+     "box": 0.312661
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850107,
+    "semantic_miou": 0.483668,
+    "semantic_miou_observed": 0.654827,
+    "ece": 0.093053,
+    "mean_confidence": 0.957815,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.755765,
+     "wall": 0.855928,
+     "table": 0.166667,
+     "chair": 0.45203,
+     "shelf": 0.445205,
+     "box": 0.226415
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.851444,
+    "semantic_miou": 0.616214,
+    "semantic_miou_observed": 0.835881,
+    "ece": 0.12545,
+    "mean_confidence": 0.842044,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.825679,
+     "wall": 0.943238,
+     "table": 0.565632,
+     "chair": 0.460432,
+     "shelf": 0.432606,
+     "box": 0.469697
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850107,
+    "semantic_miou": 0.505943,
+    "semantic_miou_observed": 0.694321,
+    "ece": 0.087226,
+    "mean_confidence": 0.831588,
+    "n_observations": 78556,
+    "per_class_iou": {
+     "floor": 0.728603,
+     "wall": 0.845136,
+     "table": 0.290476,
+     "chair": 0.384615,
+     "shelf": 0.451303,
+     "box": 0.335526
+    }
+   }
+  },
+  "9": {
+   "independent70": {
+    "frame_accuracy": 0.70231,
+    "semantic_miou": 0.516041,
+    "semantic_miou_observed": 0.752559,
+    "ece": 0.034115,
+    "mean_confidence": 0.901964,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.722718,
+     "wall": 0.910752,
+     "table": 0.4603,
+     "chair": 0.269157,
+     "shelf": 0.350459,
+     "box": 0.382857
+    }
+   },
+   "independent85": {
+    "frame_accuracy": 0.851264,
+    "semantic_miou": 0.575559,
+    "semantic_miou_observed": 0.906103,
+    "ece": 0.034817,
+    "mean_confidence": 0.944759,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.790026,
+     "wall": 0.957517,
+     "table": 0.507585,
+     "chair": 0.311783,
+     "shelf": 0.425887,
+     "box": 0.460554
+    }
+   },
+   "mixed85_rho25": {
+    "frame_accuracy": 0.851776,
+    "semantic_miou": 0.528971,
+    "semantic_miou_observed": 0.80013,
+    "ece": 0.045004,
+    "mean_confidence": 0.94768,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.797782,
+     "wall": 0.911625,
+     "table": 0.512972,
+     "chair": 0.31823,
+     "shelf": 0.216898,
+     "box": 0.416318
+    }
+   },
+   "mixed85_rho50": {
+    "frame_accuracy": 0.852212,
+    "semantic_miou": 0.50741,
+    "semantic_miou_observed": 0.748048,
+    "ece": 0.069656,
+    "mean_confidence": 0.947809,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.806968,
+     "wall": 0.876688,
+     "table": 0.524318,
+     "chair": 0.320896,
+     "shelf": 0.230077,
+     "box": 0.285515
+    }
+   },
+   "mixed85_rho75": {
+    "frame_accuracy": 0.851212,
+    "semantic_miou": 0.483569,
+    "semantic_miou_observed": 0.713345,
+    "ece": 0.088987,
+    "mean_confidence": 0.948195,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.755118,
+     "wall": 0.88274,
+     "table": 0.477108,
+     "chair": 0.331551,
+     "shelf": 0.24032,
+     "box": 0.214575
+    }
+   },
+   "viewbias85": {
+    "frame_accuracy": 0.850405,
+    "semantic_miou": 0.456544,
+    "semantic_miou_observed": 0.679073,
+    "ece": 0.09686,
+    "mean_confidence": 0.951271,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.741188,
+     "wall": 0.89017,
+     "table": 0.47561,
+     "chair": 0.327922,
+     "shelf": 0.155196,
+     "box": 0.149177
+    }
+   },
+   "independent85_sector": {
+    "frame_accuracy": 0.851264,
+    "semantic_miou": 0.555207,
+    "semantic_miou_observed": 0.847003,
+    "ece": 0.1191,
+    "mean_confidence": 0.846987,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.777269,
+     "wall": 0.941631,
+     "table": 0.482022,
+     "chair": 0.29716,
+     "shelf": 0.396794,
+     "box": 0.436364
+    }
+   },
+   "viewbias85_sector": {
+    "frame_accuracy": 0.850405,
+    "semantic_miou": 0.515965,
+    "semantic_miou_observed": 0.790026,
+    "ece": 0.127109,
+    "mean_confidence": 0.841121,
+    "n_observations": 78024,
+    "per_class_iou": {
+     "floor": 0.771048,
+     "wall": 0.96091,
+     "table": 0.518293,
+     "chair": 0.335498,
+     "shelf": 0.224568,
+     "box": 0.28547
+    }
+   }
+  }
+ }
+}

@@ -1,140 +1,149 @@
-# Why a better detector built a worse map
+# Why a more accurate detector can build a worse map
 
-All numbers below are produced by `semmap sweep --scene conf/scenes/room_v1.yaml`
-and re-derived in CI on every push. Nothing here is quoted from a run that no
-longer exists.
+This note walks through the mechanism behind the results in the
+[README](../README.md). Multi-seed numbers come from
+[`study/STUDY.md`](../study/STUDY.md) (10 seeds, `semmap study`); single-scene
+numbers come from `semmap sweep --scene conf/scenes/room_v1.yaml` (seed 0). Both
+are re-derived in CI on every push.
+
+The underlying point, that fusing correlated observations as if they were
+independent produces overconfident estimates, is long established (see the
+README's related-work section). What follows is a measurement of it in a setting
+where the correlation can be dialled while accuracy is held fixed.
 
 ## The observation
 
+Ten seeds, mean ± standard deviation:
+
 | detector | frame accuracy | map mIoU | mIoU (observed) | ECE | mean confidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `independent:0.7` | 69.9% | 0.560 | 0.769 | 0.028 | 0.92 |
-| `independent:0.85` | 84.9% | 0.617 | 0.903 | 0.023 | — |
-| `viewbias:0.85` | 85.0% | 0.502 | 0.674 | 0.100 | 0.96 |
+| `independent:0.7` | 0.700 | 0.547 ± 0.025 | 0.747 ± 0.017 | 0.033 ± 0.003 | 0.906 |
+| `independent:0.85` | 0.850 | 0.620 ± 0.032 | 0.900 ± 0.005 | 0.031 ± 0.004 | 0.949 |
+| `viewbias:0.85` | 0.850 | 0.479 ± 0.030 | 0.639 ± 0.042 | 0.098 ± 0.010 | 0.956 |
 
-The detector with the *higher* per-frame accuracy produced the *lower* map
-quality. Ranking two perception front-ends by their per-frame benchmark score
-would have chosen the worse one.
+The 85%-accurate correlated detector produces a worse map than the 70%-accurate
+independent one on all ten seeds. Ranking the two by per-frame accuracy would
+pick the wrong one.
 
 ## The mechanism
 
 Per-voxel semantic fusion accumulates log-likelihoods:
 
 ```
-log P(c | z₁..z_n)  ∝  log P(c) + Σᵢ log P(zᵢ | c)
+log P(c | z_1..z_n)  =  const + log P(c) + sum_i log P(z_i | c)
 ```
 
-That factorisation is the whole method, and it holds only if the observations
-`z₁..z_n` are **conditionally independent given the voxel's class `c`**. When
-they are, `n` observations carry `n` observations' worth of evidence and the
-posterior concentrates on the truth. When they are not, the sum still grows
-linearly in `n` — it just grows toward whatever the errors agree on.
+The sum is exact only if `z_1..z_n` are conditionally independent given the
+voxel's class `c`. When they are, `n` observations carry `n` observations' worth
+of evidence and the posterior concentrates on the truth. When they are not, the
+sum still grows linearly in `n`; it just grows toward whatever the errors agree
+on.
 
-The two detectors are constructed to differ in exactly this and nothing else:
+The detectors are built to differ in exactly this:
 
-- **`independent:p`** — each observation is correct with probability `p`,
-  drawn independently. The assumption is satisfied exactly.
-- **`viewbias:p`** — error is a deterministic function of
-  `(true class, viewing sector)` over 16 sectors (8 azimuth × 2 elevation). A
-  surface observed twice from the same sector is mislabelled *identically* both
-  times. The assumption is violated maximally: conditioned on the class and the
-  sector, the observations have zero variance.
+- **`independent:p`**: each observation is correct with probability `p`,
+  drawn independently. The assumption holds exactly.
+- **`viewbias:p`**: error is a deterministic function of
+  `(true class, viewing sector)` over 16 sectors (8 azimuth x 2 elevation). A
+  surface observed twice from the same sector is mislabelled identically both
+  times. Conditioned on class and sector, the observations have zero variance.
+- **`mixed:p:rho`**: a share `rho` of the error budget is correlated as in
+  `viewbias` and the rest is independent, so `rho` moves continuously between
+  the two at fixed accuracy.
 
-Because voxels are surfaces, they are visible from a narrow range of directions.
-Each occupied voxel in `room_v1` receives about 7 observations, and most of them
-arrive from one or two sectors. Under `viewbias`, those observations are not 7
-independent votes; they are one vote counted 7 times. Fusion reads the
-repetition as corroboration.
+The geometry is what lets correlated error accumulate. Averaged over the ten
+seeds, an observed voxel receives 7.6 observations but from a median of only 2
+distinct sectors, and 22% of observed voxels are seen from a single sector.
+Under `viewbias`, the repeated observations from one sector are a single draw
+counted several times, and fusion reads the repetition as corroboration.
 
-This is why the failure is *confident* rather than merely wrong. The posterior's
-concentration is driven by `n`, and `n` is real — the rays genuinely arrived. It
-is the information content that was overcounted. `viewbias:0.85` reports a mean
-confidence of **0.96** with an ECE of **0.100**, against **0.023** for
-`independent:0.85` at the same accuracy.
+This is why the failure is confident rather than merely wrong. The posterior's
+concentration is driven by `n`, and `n` is real: the rays genuinely arrived. It
+is the information content that is overcounted. Mean confidence is 0.949 under
+independent error and 0.956 under correlated error, while observed-voxel mIoU
+drops from 0.900 to 0.639. ECE rises from 0.031 to 0.098.
 
-## Ruling out the alternative explanation
+## Ruling out "it is just a harder noise model"
 
-The obvious objection is that `viewbias` is simply a harder noise model — that
-15% of its errors hurt more than 15% of anyone else's. The matched-accuracy pair
-answers it:
+The matched-accuracy pair addresses this directly. Paired within each seed (same
+scene, same trajectory, same rays, same number of observations, realised
+accuracy within 0.3 points):
 
-| | `independent:0.85` | `viewbias:0.85` |
-| --- | ---: | ---: |
-| realised frame accuracy | 84.9% | 85.0% |
-| map mIoU | 0.617 | 0.502 |
-| ECE | 0.023 | 0.100 |
+| paired difference | mean ± sd | min | max | seeds |
+| --- | ---: | ---: | ---: | ---: |
+| mIoU, `independent:0.85` minus `viewbias:0.85` | +0.142 ± 0.025 | +0.109 | +0.184 | 10/10 |
+| ECE, `viewbias:0.85` minus `independent:0.85` | +0.067 ± 0.012 | +0.047 | +0.084 | 10/10 |
 
-Same scene, same trajectory, same rays, same number of observations (77,864),
-and the same number of *wrong* observations to within a tenth of a percentage
-point. The only difference is whether the wrong ones agree with each other. That
-is worth 0.115 mIoU.
+The matching is deliberate. `viewbias` is calibrated against the run's own
+observation histogram: corrupting a `(class, sector)` pair that carries 30% of
+all rays is a very different detector from one carrying 0.3%, so the pairs are
+chosen to hit the requested error rate on this run's distribution. Without that
+step the comparison would confound error rate with error structure.
 
-The matching is not incidental. `viewbias` is calibrated against the actual
-observation histogram of the run: corrupting a `(class, sector)` pair that
-carries 30% of all rays is a completely different detector from one that carries
-0.3%, so the pairs to corrupt are selected to hit the requested error rate on
-this run's distribution. Without that step the comparison would be confounded by
-error *rate* rather than isolating error *structure*.
+The `rho` dial gives the dose-response view:
 
-Geometry is paired the same way. Ray casting depends only on the seed, so it
-runs once and every detector in the sweep consumes the identical set of hits.
-The test suite asserts that all eight sweep configurations recorded the same
-observation count.
+| rho | 0 | 0.25 | 0.5 | 0.75 | 1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| mIoU | 0.620 | 0.565 | 0.536 | 0.514 | 0.479 |
+| ECE | 0.031 | 0.039 | 0.059 | 0.080 | 0.098 |
 
 ## Where the damage lands
 
-| detector | floor | wall | table | chair | shelf | box |
+Per-class IoU loss, `independent:0.85` minus `viewbias:0.85`, over ten seeds:
+
+| class | floor | wall | table | chair | shelf | box |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `independent:0.85` | 0.85 | 0.97 | 0.48 | 0.45 | 0.52 | 0.44 |
-| `viewbias:0.85` | 0.79 | 0.83 | 0.27 | 0.24 | 0.57 | 0.31 |
-| delta | −0.06 | −0.14 | **−0.21** | **−0.21** | +0.05 | **−0.13** |
+| mean loss | +0.066 | +0.087 | +0.212 | +0.126 | +0.158 | +0.202 |
+| sd | 0.046 | 0.032 | 0.121 | 0.084 | 0.193 | 0.108 |
+| seeds worse | 9/10 | 10/10 | 10/10 | 9/10 | 8/10 | 10/10 |
 
-The distribution of harm follows the geometry directly. Floors and walls are
-large surfaces observed from many sectors, so even correlated error gets partial
-averaging and degrades gently. Free-standing objects are small and observed from
-a narrow wedge of directions — the regime where the independence assumption
-fails hardest — and they lose roughly a fifth of their IoU.
+Floors and walls are large surfaces observed from many sectors, so correlated
+error is partly averaged and they degrade less. The free-standing objects are
+seen from a narrow wedge of directions and lose roughly twice as much on
+average. The per-class effect is noisy: which pairs get corrupted is a discrete
+draw, and on seed 0 alone `shelf` even improved (+0.05). That is why the CI
+gates are written on mIoU and ECE, not on any single class.
 
-`shelf` *improves* by 0.05, and the reason is worth stating rather than hiding:
-with 16 sectors and 6 classes, which pairs get corrupted is a discrete draw, and
-`shelf` happened to have few of its high-traffic pairs selected at this seed. The
-per-class effect is noisy; the aggregate is not, which is why the CI gate is
-written against mIoU and ECE rather than against any single class.
+The practical reading is that the classes a manipulation-oriented semantic map
+exists for (small objects to grasp or avoid) are the ones hurt most, while the
+classes that dominate voxel counts are hurt least.
 
-This matters practically because the objects a semantic map exists to support —
-grasping, placing, obstacle-specific planning — are exactly the small ones.
-**A correlated detector degrades most on the classes the map is built for**, and
-degrades least on the classes that dominate the aggregate metric. A single mIoU
-number partially masks its own worst case.
+## A crude mitigation
+
+`bayes_sector` fusion averages log-likelihoods within a sector and multiplies
+only across sectors, so many rays from one direction count as one piece of
+evidence. Paired over ten seeds:
+
+| | mIoU change | ECE |
+| --- | ---: | ---: |
+| `viewbias:0.85` with `bayes_sector` instead of `bayes` | +0.058 ± 0.029 (10/10) | 0.099 (was 0.098) |
+| `independent:0.85` with `bayes_sector` instead of `bayes` | -0.026 ± 0.005 (10/10) | 0.117 (was 0.031) |
+
+It recovers about 40% of the correlated-error gap, at a small accuracy cost when
+errors really are independent, and it does not improve calibration in either
+case. A sector is a coarse proxy for "correlated"; principled options are
+covariance-intersection-style fusion under unknown correlation, or learned
+fusion and calibration as in recent semantic-mapping work. All of them need some
+estimate of how correlated a real detector is.
 
 ## What to take from this
 
-1. **Per-frame segmentation accuracy does not order map quality.** Two detectors
-   with the same accuracy differed by 0.115 mIoU here; a detector 15 points
-   *worse* on accuracy beat one that was better.
-2. **Report calibration next to accuracy.** ECE separated the two matched
-   detectors by 4x. It is the signal that survives when the accuracy number does
-   not, and it is what a downstream planner needs in order to distrust a voxel.
-3. **The independence assumption is testable, and mostly untested.** For a real
-   segmentation model, bin per-frame errors by viewing angle relative to the
-   surface and check whether the conditional error rates are flat. If they are
-   not, log-odds fusion is overcounting evidence by roughly the ratio of
-   observations to *effective* independent observations.
-4. **A fix exists and is cheap.** Down-weight observations by an effective sample
-   size per sector rather than counting each ray as independent evidence. This
-   repo does not implement it — the point here is that you cannot know you need
-   it from a per-frame benchmark.
+1. **Per-frame segmentation accuracy does not order map quality** once errors
+   are correlated across views.
+2. **Report calibration next to accuracy.** ECE separated the matched detectors
+   by about 3x and is what a downstream planner needs in order to distrust a
+   voxel.
+3. **The independence assumption is testable.** For a real model, bin per-frame
+   errors by viewing direction relative to the surface and check whether the
+   conditional error rates are flat. The `rho` dial gives a way to read the
+   answer in terms of map quality.
 
 ## Limits
 
-The scenes are synthetic, and that is load-bearing rather than incidental: the
-claim is about correlation structure, and testing it needs exact ground truth
-plus the ability to hold accuracy fixed while varying only that structure.
-Neither is available from a real annotated dataset.
-
-What this does **not** establish is the magnitude of the effect for any
-particular real detector. `viewbias` is an extreme: its errors are perfectly
-correlated within a sector. Real segmentation error is somewhere between the two
-models here, and where it sits is an empirical question about a specific network
-on a specific dataset. The contribution is that the question is well posed, has a
-measurable answer, and is invisible to the benchmark most people run.
+The scenes are synthetic and the detectors are noise models. That is what makes
+it possible to hold accuracy fixed while varying only error structure, but it
+means the magnitude of the effect for any particular network and dataset is not
+established here. `viewbias` is an extreme: its errors depend only on
+(class, sector) and are shared across all instances of a class. Real
+segmentation error sits somewhere along the dial, and where is an empirical
+question.

@@ -41,7 +41,7 @@ RUN pip install --no-deps .
 FROM python:3.12-slim@${PYTHON_DIGEST} AS runtime
 
 LABEL org.opencontainers.image.title="semantic-mapping" \
-      org.opencontainers.image.description="Semantic occupancy mapping with an evaluation harness that gates on its own assumptions" \
+      org.opencontainers.image.description="A reproducible study of how viewpoint-correlated label errors degrade Bayesian semantic mapping" \
       org.opencontainers.image.source="https://github.com/abyyworld/semantic-mapping" \
       org.opencontainers.image.licenses="MIT"
 
@@ -50,13 +50,14 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1
 
 # Results are written to the working directory, so the runtime user has to own
-# it — otherwise every `docker run` fails on the first write.
+# it; otherwise every `docker run` fails on the first write.
 RUN useradd --create-home --uid 1000 mapper \
     && mkdir -p /work/results \
     && chown -R mapper:mapper /work
 
 COPY --from=build --chown=mapper:mapper /opt/venv /opt/venv
 COPY --chown=mapper:mapper conf /work/conf
+COPY --chown=mapper:mapper study /work/study
 
 USER mapper
 WORKDIR /work

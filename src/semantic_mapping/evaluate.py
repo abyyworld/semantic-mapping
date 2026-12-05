@@ -9,6 +9,7 @@ directions. That pairing is what makes the detector comparison meaningful.
 from __future__ import annotations
 
 import time
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -18,8 +19,8 @@ from pydantic import BaseModel, Field, model_validator
 from .detectors import parse_detector
 from .mapper import MapperConfig, VoxelMap
 from .metrics import Metrics, evaluate_map
-from .scene import N_CLASSES, build_scene
-from .sensor import N_SECTORS, CameraConfig, cast, orbit_trajectory
+from .scene import N_CLASSES, Scene, build_scene
+from .sensor import N_SECTORS, CameraConfig, Frame, cast, orbit_trajectory
 
 
 class RunConfig(BaseModel):
@@ -49,7 +50,7 @@ class RunConfig(BaseModel):
         """Reject configurations that place the sensor in or beyond a wall.
 
         A camera outside the room still produces a full set of rays and a
-        plausible-looking map, so this failure is invisible in the metrics — it
+        plausible-looking map, so this failure is invisible in the metrics; it
         just quietly makes every number meaningless. Caught here instead.
         """
         nx, ny, nz = self.grid
@@ -72,7 +73,7 @@ class RunConfig(BaseModel):
 
     @classmethod
     def from_yaml(cls, path: str, **overrides: Any) -> RunConfig:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             data = yaml.safe_load(fh) or {}
         data.update({k: v for k, v in overrides.items() if v is not None})
         return cls(**data)
@@ -89,32 +90,69 @@ class RunResult(BaseModel):
         return f"{self.config.detector} / {self.config.fusion}"
 
 
-def run(config: RunConfig, tag: str = "run") -> RunResult:
-    started = time.perf_counter()
+#: Configuration fields that change the scene or the rays. Everything else
+#: (detector, fusion, assumed accuracy) only changes the labels.
+GEOMETRY_FIELDS: tuple[str, ...] = (
+    "seed",
+    "grid",
+    "voxel_size",
+    "n_objects",
+    "n_waypoints",
+    "yaws_per_waypoint",
+    "orbit_radius",
+    "camera_height",
+    "image_width",
+    "image_height",
+    "hfov_deg",
+    "max_range",
+)
 
+
+@lru_cache(maxsize=2)
+def _geometry(key: tuple) -> tuple[Scene, tuple[Frame, ...]]:
+    """Scene and ray casts for one geometry. Detector-independent, so cached.
+
+    Sweeps run many detectors on one seed back to back; casting once per seed
+    instead of once per run is most of their cost. Frames are never mutated.
+    """
+    g = dict(zip(GEOMETRY_FIELDS, key, strict=True))
     scene = build_scene(
-        shape=tuple(config.grid),  # type: ignore[arg-type]
-        voxel_size=config.voxel_size,
-        n_objects=config.n_objects,
-        seed=config.seed,
+        shape=tuple(g["grid"]),  # type: ignore[arg-type]
+        voxel_size=g["voxel_size"],
+        n_objects=g["n_objects"],
+        seed=g["seed"],
     )
     cam = CameraConfig(
-        width=config.image_width,
-        height=config.image_height,
-        hfov_deg=config.hfov_deg,
-        max_range=config.max_range,
+        width=g["image_width"],
+        height=g["image_height"],
+        hfov_deg=g["hfov_deg"],
+        max_range=g["max_range"],
     )
     poses = orbit_trajectory(
         scene,
-        n_waypoints=config.n_waypoints,
-        radius=config.orbit_radius,
-        height=config.camera_height,
-        yaws_per_waypoint=config.yaws_per_waypoint,
+        n_waypoints=g["n_waypoints"],
+        radius=g["orbit_radius"],
+        height=g["camera_height"],
+        yaws_per_waypoint=g["yaws_per_waypoint"],
     )
+    return scene, tuple(cast(scene, pose, cam) for pose in poses)
+
+
+def geometry_for(config: RunConfig) -> tuple[Scene, tuple[Frame, ...]]:
+    """The (cached) scene and frames for a configuration's geometry."""
+    key = tuple(
+        tuple(v) if isinstance(v := getattr(config, f), list | tuple) else v
+        for f in GEOMETRY_FIELDS
+    )
+    return _geometry(key)
+
+
+def run(config: RunConfig, tag: str = "run") -> RunResult:
+    started = time.perf_counter()
 
     # Ray casting is the expensive part and does not depend on the detector, so
-    # it happens once and both the calibration pass and the mapping pass reuse it.
-    frames = [cast(scene, pose, cam) for pose in poses]
+    # it happens once per geometry and every run on that geometry reuses it.
+    scene, frames = geometry_for(config)
 
     counts = np.zeros((N_CLASSES + 1, N_SECTORS), dtype=np.int64)
     for frame in frames:
@@ -135,7 +173,7 @@ def run(config: RunConfig, tag: str = "run") -> RunResult:
         observed = detector.observe(frame.hit_labels, frame.hit_octants, rng)
         n_correct += int((observed == frame.hit_labels).sum())
         n_observations += int(observed.size)
-        vmap.integrate(frame.hit_voxels, observed, frame.free_voxels)
+        vmap.integrate(frame.hit_voxels, observed, frame.free_voxels, frame.hit_octants)
 
     result = vmap.result()
     metrics = evaluate_map(

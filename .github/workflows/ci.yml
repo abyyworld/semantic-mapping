@@ -26,11 +26,26 @@ jobs:
       - run: ruff format --check src tests
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    # Windows runners default to PowerShell, where '.[dev]' is not a quoted
+    # extras spec. bash exists on all three runners, so the steps stay one
+    # script rather than three.
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python-version: ["3.10", "3.12"]
+        include:
+          # Anyone cloning this is far more likely to be on a laptop than on
+          # Ubuntu, so macOS and Windows are tested rather than assumed. Both
+          # run the newest supported Python; the version sweep stays on Linux.
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,7 +55,7 @@ jobs:
       - run: |
           pip install --upgrade pip
           pip install -e '.[dev]'
-      - run: pytest -q --cov=semantic_mapping --cov-report=term-missing
+      - run: pytest --cov=semantic_mapping --cov-report=term-missing
 
   locked:
     # The locks are what make the container and CI reproducible. If they drift
@@ -59,30 +74,66 @@ jobs:
           pip install --require-hashes --no-deps -r requirements-dev.lock
           pip install --no-deps -e .
 
-      - run: pytest -q
+      - run: pytest
 
-      - name: The locks must still resolve pyproject.toml
+      # The locks must still COVER pyproject.toml. They are deliberately not
+      # required to equal a fresh resolution: every dependency here is a lower
+      # bound, so re-resolving always takes the newest release and this job
+      # would go red the moment numpy or ruff published, with no commit. That
+      # is the same failure the lint job pins ruff to avoid. What matters is
+      # that the pinned set installs, satisfies every declared constraint, and
+      # still reproduces the numbers, which the eval job then checks.
+      - name: The locks must still cover pyproject.toml
         run: |
-          # pip-tools 7.6.0 imports a pip internal that pip 26 removed, so the
-          # lock toolchain is pinned. This constrains only lock regeneration;
-          # the install steps above use whatever pip the runner ships.
-          pip install 'pip<26' 'pip-tools==7.6.0'
-          for extra in "" "--extra dev"; do
-            out=$([ -z "$extra" ] && echo requirements.lock || echo requirements-dev.lock)
-            pip-compile --quiet --generate-hashes --strip-extras $extra -o "/tmp/$out" pyproject.toml
-            if ! diff -q <(grep -vE '^\s*#' "$out") <(grep -vE '^\s*#' "/tmp/$out") >/dev/null; then
-              echo "::error file=$out::$out is stale — run 'make lock' and commit the result"
-              diff <(grep -vE '^\s*#' "$out") <(grep -vE '^\s*#' "/tmp/$out") || true
-              exit 1
-            fi
-            echo "$out is current"
-          done
+          pip check
+          python - <<'EOF'
+          import re, sys, tomllib, pathlib
+          from importlib.metadata import version
+          from packaging.requirements import Requirement
+
+          cfg = tomllib.loads(pathlib.Path("pyproject.toml").read_text())
+          project = cfg["project"]
+          declared = list(project.get("dependencies", []))
+          for extra in project.get("optional-dependencies", {}).values():
+              declared += extra
+
+          locked = {}
+          for path in ("requirements.lock", "requirements-dev.lock"):
+              for line in pathlib.Path(path).read_text().splitlines():
+                  m = re.match(r"^([A-Za-z0-9._-]+)==([^\s\\]+)", line)
+                  if m:
+                      locked[m.group(1).lower().replace("_", "-")] = m.group(2)
+
+          bad = []
+          for raw in declared:
+              req = Requirement(raw)
+              name = req.name.lower().replace("_", "-")
+              if name not in locked:
+                  bad.append(f"{req.name} is declared in pyproject.toml but absent from the locks")
+              elif not req.specifier.contains(locked[name], prereleases=True):
+                  bad.append(f"{req.name}: lock pins {locked[name]}, which does not satisfy {req.specifier}")
+              else:
+                  try:
+                      installed = version(req.name)
+                  except Exception:
+                      bad.append(f"{req.name}: in the lock but not importable metadata after install")
+                  else:
+                      if installed != locked[name]:
+                          bad.append(f"{req.name}: installed {installed} but lock says {locked[name]}")
+
+          if bad:
+              for line in bad:
+                  print(f"::error file=requirements.lock::{line}")
+              print("run 'make lock' and commit the result")
+              sys.exit(1)
+          print(f"{len(declared)} declared dependencies are all covered by the locks")
+          EOF
 
   eval:
     # The job this repo exists for. It rebuilds every published number from
     # scratch, fails if the benchmark has stopped discriminating, and fails if
     # the headline finding no longer reproduces. Nothing here is quoted from a
-    # README — it is all re-derived on this commit.
+    # README; it is all re-derived on this commit.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -102,6 +153,14 @@ jobs:
       - name: Suite sanity and the headline finding
         run: semmap check --scene conf/scenes/room_v1.yaml
 
+      - name: Multi-seed study reproduces the committed one
+        # Ten seeds, eight configurations, paired within each seed. Fails if any
+        # committed number in study/study.json moves by more than 1e-6, or if
+        # the multi-seed gates (gap on every seed, monotone dial) stop holding.
+        run: |
+          semmap study --scene conf/scenes/room_v1.yaml --seeds 10 \
+            --out results/study --expect study/study.json
+
       - name: Regression gate against the committed baseline
         # baselines/room_v1.json is the reference map quality for this scene,
         # kept out of results/ precisely so that `make clean` cannot delete the
@@ -118,7 +177,7 @@ jobs:
         if: failure()
         run: |
           {
-            echo "## Eval failed — \`${GITHUB_SHA:0:7}\`"
+            echo "## Eval failed: \`${GITHUB_SHA:0:7}\`"
             echo
             cat results/checks.md 2>/dev/null || echo "_no metrics were produced_"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -152,7 +211,12 @@ jobs:
 
       - name: The image writes results to a mounted volume
         run: |
+          # The image runs as uid 1000 (mapper) and the Dockerfile chowns
+          # /work/results to match. A bind mount replaces that directory with
+          # one owned by the runner, so the mount point has to be given to the
+          # same uid or the first write fails with EACCES.
           mkdir -p out
+          sudo chown 1000:1000 out
           docker run --rm -v "$PWD/out:/work/results" semantic-mapping:ci \
             sweep --scene conf/scenes/room_v1.yaml
           test -s out/sweep.json

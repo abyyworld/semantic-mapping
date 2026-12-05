@@ -3,6 +3,7 @@ import pytest
 
 from semantic_mapping.detectors import (
     IndependentDetector,
+    MixedDetector,
     ViewBiasDetector,
     parse_detector,
 )
@@ -109,7 +110,7 @@ def test_bayes_and_majority_agree_under_a_symmetric_noise_model():
     With a symmetric confusion matrix, every observation contributes the same
     constant to every class plus a fixed bonus to the observed one, so the
     log-likelihood argmax *is* the vote count argmax. Bayes fusion buys a
-    calibrated posterior here, not a different decision — and this test fails
+    calibrated posterior here, not a different decision, and this test fails
     loudly the day someone introduces a class-dependent confusion model and
     assumes the two are still interchangeable.
 
@@ -148,3 +149,71 @@ def test_none_fusion_records_occupancy_but_no_semantics():
 
     assert result.occupied.any()
     assert (result.labels == 0).all()
+
+
+# --- the correlation dial -------------------------------------------------
+
+
+@pytest.mark.parametrize("spec", ["mixed", "mixed:0.85", "mixed:0.85:1.5", "mixed:1.2:0.5"])
+def test_mixed_rejects_bad_specs(spec):
+    with pytest.raises(ValueError):
+        parse_detector(spec)
+
+
+@pytest.mark.parametrize("rho", [0.0, 0.25, 0.5, 0.75, 1.0])
+def test_mixed_holds_accuracy_fixed_along_the_dial(rho):
+    labels, sectors = _labels_and_sectors(n=200_000)
+    det = parse_detector(f"mixed:0.85:{rho}")
+    det.calibrate(_uniform_counts())
+    out = det.observe(labels, sectors, np.random.default_rng(0))
+    assert (out == labels).mean() == pytest.approx(0.85, abs=0.01)
+
+
+def test_mixed_correlated_share_grows_with_rho():
+    shares = []
+    for rho in (0.0, 0.5, 1.0):
+        det = MixedDetector(0.85, rho, seed=0)
+        det.calibrate(_uniform_counts())
+        shares.append(det.corrupt[1:].mean())
+    assert shares[0] == 0.0
+    assert shares[0] < shares[1] < shares[2]
+
+
+def test_mixed_at_rho_one_corrupts_the_same_pairs_as_viewbias():
+    a, b = MixedDetector(0.85, 1.0, seed=3), ViewBiasDetector(0.85, seed=3)
+    a.calibrate(_uniform_counts())
+    b.calibrate(_uniform_counts())
+    assert np.array_equal(a.corrupt, b.corrupt)
+
+
+# --- sector-aware fusion --------------------------------------------------
+
+
+def _fuse(fusion, labels, sectors):
+    vmap = VoxelMap(SHAPE, MapperConfig(fusion=fusion))
+    voxels = np.zeros(len(labels), dtype=np.int64)
+    vmap.integrate(
+        voxels, np.array(labels, np.int8), np.empty(0, np.int64), np.array(sectors, np.int8)
+    )
+    return vmap.result()
+
+
+def test_sector_fusion_needs_sectors():
+    vmap = VoxelMap(SHAPE, MapperConfig(fusion="bayes_sector"))
+    with pytest.raises(ValueError, match="sector"):
+        vmap.integrate(np.zeros(1, np.int64), np.ones(1, np.int8), np.empty(0, np.int64))
+
+
+def test_sector_fusion_counts_repeats_from_one_sector_once():
+    once = _fuse("bayes_sector", [2], [5])
+    many = _fuse("bayes_sector", [2] * 7, [5] * 7)
+    assert many.confidence.flat[0] == pytest.approx(once.confidence.flat[0])
+    # Plain Bayes counts every repeat as new evidence.
+    assert _fuse("bayes", [2] * 7, [5] * 7).confidence.flat[0] > once.confidence.flat[0]
+
+
+def test_sector_fusion_lets_many_sectors_outvote_one():
+    # Six rays from sector 0 say class 2; one ray each from sectors 1 and 2 say class 3.
+    labels, sectors = [2] * 6 + [3, 3], [0] * 6 + [1, 2]
+    assert _fuse("bayes", labels, sectors).labels.flat[0] == 2
+    assert _fuse("bayes_sector", labels, sectors).labels.flat[0] == 3

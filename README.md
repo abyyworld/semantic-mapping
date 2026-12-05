@@ -1,223 +1,251 @@
 # semantic-mapping
 
-**Semantic occupancy mapping with an evaluation harness that gates on its own assumptions.**
+[![ci](https://github.com/abyyworld/semantic-mapping/actions/workflows/ci.yml/badge.svg)](https://github.com/abyyworld/semantic-mapping/actions/workflows/ci.yml)
 
-Bayesian label fusion over a posed depth sensor, plus a benchmark that refuses to
-report a number it cannot defend: every published metric is re-derived in CI, and
-the build fails if the suite stops discriminating or the headline finding stops
-reproducing.
+**A small, reproducible study of how viewpoint-correlated label errors degrade
+Bayesian semantic mapping, and why per-frame accuracy does not predict map
+quality when they do.**
+
+Per-voxel Bayesian label fusion multiplies the likelihoods of every observation
+of a voxel. That is only correct if the observations are conditionally
+independent given the voxel's class. It is well known that the assumption is
+violated in practice and that fusing correlated evidence as if it were
+independent makes estimates overconfident (see [Related work](#related-work)).
+This repository does not claim a new effect. It builds a controlled testbed in
+which the per-frame accuracy of a simulated detector is held fixed while only
+the *correlation structure* of its errors is varied, measures what that does to
+map mIoU and calibration over ten scenes, and re-derives every number in CI.
+
+Everything runs on numpy on a laptop CPU: the ten-seed study takes about 12 s,
+the single-scene gate about 3 s. There is no GPU, no dataset download and no
+learned model.
 
 ```bash
 git clone https://github.com/abyyworld/semantic-mapping
 cd semantic-mapping
-docker build -t semantic-mapping .
-docker run --rm semantic-mapping     # the whole gate, ~3 s, no GPU, no data download
+make install-locked     # hash-pinned environment, the one CI uses
+make check              # single-scene gate: 7 checks, ~3 s
+make study              # ten-seed study, must reproduce study/study.json
 ```
 
-Or without Docker:
+## Setup in one paragraph
 
-```bash
-make install
-make check      # re-derive the suite's assumptions and the finding
-make sweep      # the full detector x fusion matrix
-```
+A synthetic 6.4 x 6.4 x 2.4 m room at 10 cm voxels (floor, walls and ten box
+objects of four classes) is observed by a simulated depth camera on a fixed
+orbit: 48 frames, about 78,000 labelled ray hits. Each hit gets a label from a
+simulated detector, and the mapper fuses labels per voxel. Viewing directions are
+bucketed into 16 sectors (8 azimuth x 2 elevation). Three detector families share
+one per-frame accuracy `p` and differ only in how their errors are arranged:
 
----
-
-## The finding this repo exists for
-
-**A semantic detector with 85% per-frame accuracy builds a worse map than one
-with 70% per-frame accuracy**, on the same scene, the same trajectory, and the
-same rays.
-
-| detector | frame accuracy | map mIoU | ECE |
-| --- | ---: | ---: | ---: |
-| `independent:0.7` | 69.9% | **0.560** | 0.028 |
-| `viewbias:0.85` | 85.0% | **0.502** | 0.100 |
-
-The cause is not accuracy, it is the *shape* of the error. Bayesian fusion
-multiplies likelihoods, which is only valid if observations are conditionally
-independent given the voxel's class. `independent` satisfies that and its errors
-average away over the ~7 observations each voxel receives. `viewbias` does not:
-its errors are a deterministic function of `(true class, viewing sector)`, so a
-surface seen repeatedly from one direction is mislabelled *identically* every
-time. Fusion reads the repetition as corroboration and converges — confidently —
-on the wrong class.
-
-Controlling for accuracy isolates the mechanism:
-
-| detector | frame accuracy | map mIoU | ECE |
-| --- | ---: | ---: | ---: |
-| `independent:0.85` | 84.9% | 0.617 | 0.023 |
-| `viewbias:0.85` | 85.0% | 0.502 | 0.100 |
-
-Same accuracy, **0.115 mIoU apart**, and calibration error **4x worse**. The
-biased map is not just wrong, it reports a mean confidence of 0.96 while being
-wrong — which is the failure mode that a downstream planner cannot detect.
-
-Per-class IoU shows exactly where it lands:
-
-| detector | floor | wall | table | chair | shelf | box |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `independent:0.85` | 0.85 | 0.97 | 0.48 | 0.45 | 0.52 | 0.44 |
-| `viewbias:0.85` | 0.79 | 0.83 | **0.27** | **0.24** | 0.57 | **0.31** |
-
-Large surfaces survive: floors and walls are seen from many sectors, so even
-correlated error gets some averaging. Free-standing objects are the casualty —
-they are visible from a narrow range of directions, which is precisely the
-regime where the independence assumption fails hardest. That is the practical
-consequence: **the correlated detector degrades most on exactly the small,
-graspable, manipulation-relevant objects a semantic map is built for.**
-
-Full derivation: [`docs/CORRELATED_ERROR.md`](docs/CORRELATED_ERROR.md).
-
-## Why this is not an artefact of the benchmark
-
-A result like the above is only interesting if the benchmark could have shown
-otherwise. Four properties are checked on every push, and each one fails the
-build:
-
-| check | what it rules out |
+| detector | errors |
 | --- | --- |
-| a perfect detector scores **1.000** mIoU on observed voxels | the mapper or metric is lossy on its own, capping every result below |
-| a uniform-random detector scores **0.066** mIoU (chance is 0.167) | labels can be stumbled into, making any score partly free |
-| fusing 77,864 observations beats using the first by **+0.253** mIoU | fusion is decorative and the comparison measures nothing |
-| the trajectory observes **87.2%** of occupied voxels | the map is being graded on a corner of the room |
+| `independent:p` | each observation is wrong with probability `1 - p`, independently |
+| `viewbias:p` | wrong deterministically on a calibrated subset of (true class, viewing sector) pairs: a surface seen twice from one sector is mislabelled the same way both times |
+| `mixed:p:rho` | a fraction `rho` of the error budget is sector-correlated as in `viewbias`, the rest independent; total error held at `1 - p` |
 
-Three more re-derive the finding itself, so the README cannot drift away from
-what the code does:
+`viewbias` and `mixed` choose which (class, sector) pairs to corrupt against the
+run's own observation histogram so that the realised accuracy matches the
+requested one (it lands within 0.3 points on every run in the study). Within a
+seed, every detector sees the identical scene, trajectory and rays, so
+differences between detectors are paired.
 
-```
-[PASS] accuracy does not order map quality: viewbias at 85.0% frame accuracy maps to
-       0.502 mIoU, worse than independent at 69.9% which maps to 0.560
-[PASS] correlation is the cause, not accuracy: at matched 84.9% accuracy, independent
-       errors give 0.617 mIoU and correlated errors 0.502 (+0.114, need >= 0.050)
-[PASS] correlated error is confidently wrong: ECE is 0.100 under correlated error vs
-       0.023 under independent error at the same accuracy (need >= 2x)
-```
+## Results (10 seeds)
 
-`make check` runs all seven and exits non-zero on any failure.
+All numbers below are from [`study/STUDY.md`](study/STUDY.md), generated by
+`semmap study --seeds 10` and committed with the raw per-seed values in
+[`study/study.json`](study/study.json). CI regenerates the study on every push
+and fails if any committed value moves by more than 1e-6. Values are mean ± sample
+standard deviation over seeds 0 to 9; each seed is a different object layout, a
+different set of corrupted pairs and a different noise stream. The mapper uses a
+fixed symmetric confusion model with assumed accuracy 0.7 throughout.
 
-## What this does
+**1. At matched accuracy, correlated errors cost about 0.14 mIoU.**
 
-### 1. Semantic occupancy mapping
+| detector | frame accuracy | map mIoU | mIoU (observed voxels) | ECE | mean confidence |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `independent:0.7` | 0.700 | 0.547 ± 0.025 | 0.747 ± 0.017 | 0.033 ± 0.003 | 0.91 |
+| `independent:0.85` | 0.850 | 0.620 ± 0.032 | 0.900 ± 0.005 | 0.031 ± 0.004 | 0.95 |
+| `viewbias:0.85` | 0.850 | 0.479 ± 0.030 | 0.639 ± 0.042 | 0.098 ± 0.010 | 0.96 |
 
-Log-odds occupancy with free-space carving, and per-voxel semantic fusion over a
-symmetric confusion model. Five fusion strategies, so the contribution of each
-piece is measurable rather than asserted:
+Paired over seeds, `independent:0.85` beats `viewbias:0.85` by **+0.142 ± 0.025
+mIoU** (range +0.109 to +0.184, 10 of 10 seeds). The 85%-accurate correlated
+detector also builds a worse map than the 70%-accurate independent one on 10 of
+10 seeds (by +0.069 ± 0.024). ECE is higher under correlated error on 10 of 10
+seeds (+0.067 ± 0.012), while mean confidence is essentially unchanged: the map
+does not get less sure of itself as it gets less right.
 
-| detector | fusion | frame acc | mIoU | mIoU (obs) | occ IoU | coverage | ECE |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| oracle | bayes | 100.0% | 0.656 | 1.000 | 0.872 | 87.2% | 0.019 |
-| random | bayes | 16.5% | 0.066 | 0.070 | 0.872 | 87.2% | 0.495 |
-| independent:0.7 | bayes | 69.9% | 0.560 | 0.769 | 0.872 | 87.2% | 0.028 |
-| independent:0.85 | bayes | 84.9% | 0.617 | 0.903 | 0.872 | 87.2% | 0.023 |
-| viewbias:0.85 | bayes | 85.0% | 0.502 | 0.674 | 0.872 | 87.2% | 0.100 |
-| independent:0.7 | first | 69.9% | 0.306 | 0.348 | 0.872 | 87.2% | 0.000 |
-| independent:0.7 | majority | 69.9% | 0.561 | 0.772 | 0.872 | 87.2% | 0.257 |
-| independent:0.7 | none | 69.9% | 0.000 | 0.000 | 0.872 | 87.2% | 0.000 |
+**2. The degradation is graded, not a threshold.** Holding accuracy at 0.85 and
+turning the share of correlated errors up:
 
-Two rows in that table are worth dwelling on.
+| rho (share of errors that are sector-correlated) | 0 | 0.25 | 0.5 | 0.75 | 1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| map mIoU | 0.620 | 0.565 | 0.536 | 0.514 | 0.479 |
+| ECE | 0.031 | 0.039 | 0.059 | 0.080 | 0.098 |
 
-**`majority` scores 0.561 against `bayes`'s 0.560 — and that is not noise, it is
-an identity.** Under a symmetric confusion matrix, each observation adds the same
-constant to every class's log-likelihood plus a fixed bonus to the observed one,
-so the log-likelihood argmax *is* the vote count argmax. Bayes fusion buys no
-accuracy here; what it buys is the posterior. Majority voting's confidence (vote
-fraction) has an ECE of **0.257** against Bayes's **0.028**. A test pins the
-equivalence so that the day someone introduces a class-dependent confusion model,
-it fails loudly instead of silently becoming false.
+The largest single step is the first quarter, so even a modest correlated
+component is visible in the map.
 
-**`none` scores 0.000 mIoU at 87.2% coverage.** A mapper that discards semantics
-does not get to report low coverage and look merely incomplete; it reports full
-coverage and zero quality, which is what it earned.
+**3. Why the errors cannot average out here.** From the rays alone (no
+detector involved), an observed voxel receives 7.6 observations on average but
+from a median of **2 of the 16 sectors**, and 22% of voxels are seen from a single
+sector. Under `viewbias`, repeated observations from one sector are one draw
+counted several times; Bayes fusion treats them as corroboration.
 
-### 2. Metrics that do not flatter the map
+**4. Where it lands.** Per-class IoU loss (`independent:0.85` minus
+`viewbias:0.85`) is about twice as large on free-standing objects (table +0.21,
+box +0.20, shelf +0.16, chair +0.13) as on floor (+0.07) and wall (+0.09). The
+per-class numbers are noisy: shelf has a standard deviation of 0.19 and goes the
+other way on 2 of 10 seeds, so only the aggregate should be read as robust.
 
-- **`semantic_miou`** is computed over *every* ground-truth occupied voxel, with
-  unobserved voxels counted as errors. **`semantic_miou_observed`** restricts to
-  what was seen. The gap between them (0.656 vs 1.000 for a perfect detector) is
-  the credit a mapper would otherwise get for the scene it never looked at —
-  here, mostly the interiors of solid objects, which no surface sensor can reach.
-  The oracle row is therefore the ceiling: **read every score relative to 0.656,
-  not to 1.0.**
-- **Absent classes are skipped, not scored as zero.** Averaging a missing class
-  in as 0.0 silently penalises a correct map.
-- **ECE** is reported next to mIoU throughout, because the interesting failure in
-  this repo is not being wrong, it is being wrong and confident.
-- **Occupancy IoU** is reported separately from semantics, and free-space carving
-  is tested against ground truth, so a mapper cannot inflate it by marking
-  everything occupied.
+**5. A crude mitigation helps accuracy, not calibration.** `bayes_sector` fusion
+averages log-likelihoods within a sector and multiplies only across sectors, the
+bluntest form of discounting correlated evidence. It recovers +0.058 ± 0.029 mIoU
+under `viewbias:0.85` (10/10 seeds, about 40% of the gap) but costs -0.026 ±
+0.005 under `independent:0.85` (10/10 seeds), and it does not fix calibration:
+ECE stays at 0.099 under correlated error and rises to 0.117 under independent
+error, where mean confidence falls to 0.85, consistent with genuine independent
+evidence now being thrown away. Doing better
+needs an estimate of how correlated the detector actually is, which is the
+quantity this repo argues should be measured.
 
-### 3. Runs that are actually comparable
+### The single-scene gate
 
-The scene and the trajectory are pure functions of the seed, and ray casting
-happens once per run and is shared by every detector. Two runs that differ only
-in detector therefore see **identical geometry and identical viewing
-directions** — the sweep asserts that all eight configurations recorded the same
-77,864 observations. Without that pairing, a 0.115 mIoU difference could just be
-two different scenes.
+`semmap check` runs the eight-configuration matrix on seed 0 and fails the build
+if any of these stop holding:
 
-`RunConfig` also rejects a sensor placed outside the room. That configuration
-still produces a full set of rays and a plausible-looking map, so it is invisible
-in the metrics; it just quietly makes every number meaningless.
+| check | seed 0 value |
+| --- | --- |
+| a perfect detector reaches the metric's ceiling on observed voxels | 1.000 mIoU |
+| a uniform-random detector scores at or below chance (0.167) | 0.066 |
+| fusing all observations beats keeping the first | +0.253 mIoU |
+| the trajectory observes at least 80% of occupied voxels | 87.2% |
+| `viewbias:0.85` maps worse than `independent:0.7` | 0.502 vs 0.560 |
+| matched-accuracy gap is at least 0.05 mIoU | 0.617 vs 0.502 |
+| correlated-error ECE is at least 2x independent | 0.100 vs 0.023 |
 
-## Reproducibility
+The first four check that the benchmark can discriminate at all; the last three
+re-derive the finding. Seed 0 happens to show a smaller matched-accuracy gap
+(0.115) than the ten-seed mean (0.142), which is why the multi-seed numbers are
+the ones to quote. `semmap study` adds four multi-seed gates: the matched gap
+and the ECE gap hold on every seed, mIoU falls monotonically along the `rho`
+dial, and every dial run stays within 0.005 of 85% frame accuracy. These
+thresholds were set after the first run of the study, so they are regression
+gates, not pre-registered hypothesis tests.
 
-Three things, in increasing order of how often they are skipped:
+### Other fusion baselines (seed 0)
 
-1. **Pinned dependencies.** `requirements.lock` and `requirements-dev.lock` are
-   hash-locked and installed with `--require-hashes --no-deps`, so a re-uploaded
-   wheel fails the build rather than silently changing a result. CI re-runs
-   `pip-compile` and fails if the locks have drifted from `pyproject.toml`.
-2. **A digest-pinned base image.** `python:3.12-slim@sha256:57cd7c3a…`, not a tag
-   that moves under you. The runtime stage carries no compiler, no pip and no
-   build context, and runs as a non-root user.
-3. **CI that runs the eval, not just the tests.** Every push rebuilds the sweep
-   from scratch, posts the metrics table to the job summary, gates against a
-   committed baseline at a 0.02 mIoU tolerance, and separately builds the
-   container and runs the same gate inside it — because "one command runs it
-   anywhere" is a claim, and claims get tested.
+| detector | fusion | mIoU | mIoU (obs) | ECE |
+| --- | --- | ---: | ---: | ---: |
+| `oracle` | bayes | 0.656 | 1.000 | 0.019 |
+| `independent:0.7` | bayes | 0.560 | 0.769 | 0.028 |
+| `independent:0.7` | majority | 0.561 | 0.772 | 0.257 |
+| `independent:0.7` | first | 0.306 | 0.348 | 0.000 |
+| `independent:0.7` | none | 0.000 | 0.000 | 0.000 |
 
-## Commands
+Two details matter for reading every table here. First, `mIoU` counts every
+ground-truth occupied voxel, including the interiors of solid objects that no
+surface sensor can see, so a perfect detector scores 0.656, not 1.0; `mIoU
+(obs)` restricts to observed voxels. Second, Bayes and majority voting give the
+same labels under a symmetric confusion model (the log-likelihood argmax is the
+vote-count argmax, and a test pins this), so Bayes buys calibration here, not
+accuracy. `first` has an ECE near zero only because its fixed confidence of 0.7
+happens to match the accuracy of a single 70% observation.
 
-```bash
-semmap run viewbias:0.85 --scene conf/scenes/room_v1.yaml --tag biased
-semmap sweep --scene conf/scenes/room_v1.yaml    # full matrix -> results/
-semmap check --scene conf/scenes/room_v1.yaml    # all 7 gates, non-zero on failure
-semmap compare baselines/room_v1.json results/candidate.json --tolerance 0.02
-semmap scenarios                                 # what the sweep runs
-```
-
-Detectors: `oracle`, `random`, `independent:<p>`, `viewbias:<p>`.
-Fusion: `bayes`, `majority`, `first`, `last`, `none`.
-
-`viewbias` is calibrated against the observation distribution of the run it is
-used in, so its realised accuracy matches the requested one. Without that step
-the comparison would be confounded — corrupting a `(class, sector)` pair carrying
-30% of all rays is a very different detector from one carrying 0.3%.
-
-Under Docker, mount a volume to keep the output:
+## Reproduce
 
 ```bash
-docker run --rm -v "$PWD/results:/work/results" semantic-mapping sweep --scene conf/scenes/room_v1.yaml
+make install-locked
+make test          # 61 tests
+make check         # single-scene gate
+make study         # ten-seed study, compared against study/study.json
+make sweep         # seed-0 matrix to results/sweep.md
 ```
 
-## Scope
+Or call the CLI directly:
 
-The scenes are synthetic. That is a deliberate trade, and the reason is in the
-finding: the claim is about the *correlation structure* of detector error, and
-establishing it needs exact ground truth plus the ability to hold accuracy fixed
-while varying only that structure. No real dataset offers either — annotations
-are noisy, and you cannot order a segmentation network to make 15% errors that
-are correlated by viewing angle. What synthetic data cannot tell you is the
-magnitude of the effect on any particular real detector; it tells you the effect
-exists, why, and what to measure to detect it.
+```bash
+semmap run mixed:0.85:0.5 --scene conf/scenes/room_v1.yaml --fusion bayes_sector --seed 3
+semmap study --scene conf/scenes/room_v1.yaml --seeds 10 --out results/study --expect study/study.json
+```
 
-The natural next step is to measure sector-conditioned error rates on a real
-segmentation model over a posed dataset, and check whether the independence
-assumption its fusion relies on is one it actually satisfies.
+Detectors: `oracle`, `random`, `independent:<p>`, `viewbias:<p>`, `mixed:<p>:<rho>`.
+Fusion: `bayes`, `bayes_sector`, `majority`, `first`, `last`, `none`.
+
+On Windows (no `make`), create a venv, `pip install -e ".[dev]"`, and call
+`semmap` and `pytest` directly. With Docker:
+
+```bash
+docker build -t semantic-mapping .
+docker run --rm semantic-mapping                       # single-scene gate
+docker run --rm semantic-mapping study --scene conf/scenes/room_v1.yaml --expect study/study.json
+```
+
+Reproducibility details: dependencies are hash-locked (`requirements*.lock`,
+installed with `--require-hashes`), the Docker base image is pinned by digest,
+and CI runs lint, tests on Linux (Python 3.10 and 3.12), macOS and Windows, the
+locked environment, the gate, the study, a regression check against
+`baselines/room_v1.json`, and the container.
+
+## Limitations
+
+- **Synthetic only.** The scenes are box rooms and the detectors are noise
+  models, not networks. This is what makes it possible to hold accuracy fixed
+  and vary only correlation, but it means the size of the effect for any real
+  segmentation model on any real dataset is not established here.
+- **`viewbias` is an extreme, stylised error model.** Its errors depend only on
+  (class, sector) and are shared by every instance of a class in the scene. Real
+  errors are also correlated spatially, across nearby frames and by lighting,
+  and are partly random. `mixed` interpolates, but it is still a model.
+- **One room template, ten seeds, one trajectory, one resolution.** The seeds
+  vary object layout, corrupted pairs and noise, not the room size or the
+  camera path.
+- **The mapper's noise model is misspecified on purpose.** It assumes 70%
+  accuracy for every detector, including the 85% ones. This matches common
+  practice (a fixed fusion weight) but affects absolute ECE values.
+- **The mitigation is deliberately crude.** `bayes_sector` is a baseline, not a
+  proposed method; covariance-intersection-style or learned fusion (see below)
+  would be the serious comparisons.
+- **Gate thresholds were chosen after seeing results** and guard against
+  regressions; they are not statistical tests.
+
+The natural next step is to measure sector-conditioned error rates of a real
+segmentation model on a posed RGB-D dataset and place it on the `rho` dial.
+
+## Related work
+
+The effect studied here is an instance of a well-understood problem: treating
+correlated measurements as independent double-counts evidence.
+
+- S. Thrun, W. Burgard, D. Fox. *Probabilistic Robotics.* MIT Press, 2005. The
+  standard derivation of occupancy-grid mapping, which rests on conditional
+  independence of measurements given the map.
+- S. J. Julier, J. K. Uhlmann. "A non-divergent estimation algorithm in the
+  presence of unknown correlations." American Control Conference, 1997.
+  Covariance intersection: consistent fusion when cross-correlations are
+  unknown, motivated by the overconfidence of fusing them as independent.
+- J. McCormac, A. Handa, A. Davison, S. Leutenegger. "SemanticFusion: Dense 3D
+  semantic mapping with convolutional neural networks." ICRA 2017. Recursive
+  Bayesian per-surfel label fusion, described by its authors as a naive
+  independence approximation. The `bayes` fusion here is this update.
+- C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger. "On calibration of modern neural
+  networks." ICML 2017. Expected calibration error as used here.
+- D. Morilla-Cabello, L. Mur-Labadia, R. Martinez-Cantin, E. Montijano. "Robust
+  fusion for Bayesian semantic mapping." IROS 2023 (arXiv:2303.07836). Regularises
+  overconfident network outputs and weights observations by epistemic
+  uncertainty during fusion.
+- J. M. Correia Marques, A. Zhai, S. Wang, K. Hauser. "On the overconfidence
+  problem in semantic 3D mapping." arXiv:2311.10018, 2023. Reports that
+  recursive Bayesian fusion is among the worst-calibrated fusion strategies on
+  ScanNet and proposes learned fusion and calibration.
+
+What this repository adds is narrow: a controlled, paired, multi-seed
+measurement that separates error *rate* from error *structure* along a
+continuous dial, with the code, raw numbers and CI that re-derives them.
+
+A longer walk-through of the mechanism is in
+[`docs/CORRELATED_ERROR.md`](docs/CORRELATED_ERROR.md).
 
 ## Licence
 
-MIT.
+MIT, see [`LICENSE`](LICENSE). All code in this repository was written for it;
+the references above are cited for ideas, not code.

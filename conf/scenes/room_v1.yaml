@@ -1,11 +1,11 @@
-# room_v1 — the reference scene.
+# room_v1: the reference scene.
 #
 # 6.4 x 6.4 x 2.4 m at 10 cm resolution. Ten box-shaped objects sit in an
 # annulus around the centre so the orbiting sensor sees each of them from a
 # restricted range of directions; that restriction is what lets viewpoint-
 # correlated detector error accumulate instead of averaging out.
 #
-# Changing anything here changes every number in results/. The suite checks in
+# Changing anything here changes every number in results/ and study/. The checks in
 # `semmap check` are what tell you whether the change broke the benchmark.
 
 seed: 0

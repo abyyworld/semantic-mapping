@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := help
-PY ?= python3.12
+# Prefer 3.12, but fall back to whatever python3 is on PATH. A Mac with
+# Homebrew Python but no python3.12 should not fail on the first command
+# in the README. Override with `make PY=python3.11 install`.
+PY ?= $(shell command -v python3.12 2>/dev/null || command -v python3 2>/dev/null || echo python3)
 VENV := .venv
 BIN := $(VENV)/bin
 SCENE ?= conf/scenes/room_v1.yaml
@@ -25,10 +28,7 @@ install-locked: $(BIN)/python ## Install the exact hash-pinned environment CI an
 
 .PHONY: lock
 lock: ## Regenerate requirements.lock and requirements-dev.lock from pyproject.toml
-	# pip-tools 7.6.0 imports a pip internal that pip 26 removed, so the lock
-	# toolchain is pinned. This constrains only lock regeneration; installing
-	# from the locks works on any pip.
-	$(BIN)/pip install 'pip<26' 'pip-tools==7.6.0'
+	$(BIN)/pip install pip-tools
 	$(BIN)/pip-compile --generate-hashes --strip-extras -o requirements.lock pyproject.toml
 	$(BIN)/pip-compile --generate-hashes --strip-extras --extra dev -o requirements-dev.lock pyproject.toml
 
@@ -53,6 +53,14 @@ check: ## Re-derive the suite's assumptions and the headline finding
 .PHONY: sweep
 sweep: ## Run the full detector x fusion matrix and write results/
 	$(BIN)/semmap sweep --scene $(SCENE)
+
+.PHONY: study
+study: ## Ten-seed study; fails if it does not reproduce study/study.json
+	$(BIN)/semmap study --scene $(SCENE) --seeds 10 --out results/study --expect study/study.json
+
+.PHONY: study-update
+study-update: ## Regenerate the committed study (then review and commit the diff)
+	$(BIN)/semmap study --scene $(SCENE) --seeds 10 --out study
 
 .PHONY: finding
 finding: ## The headline: a better detector, a worse map

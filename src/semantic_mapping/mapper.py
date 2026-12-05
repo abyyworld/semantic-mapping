@@ -5,6 +5,13 @@ problem with a well-behaved recursive Bayes update; semantics is a K-class
 problem whose update is only Bayes *if* observations are conditionally
 independent given the voxel's class. This module implements that assumption
 faithfully, which is exactly why `viewbias` breaks it in an instructive way.
+
+`bayes_sector` is the simplest mitigation: observations of a voxel from the
+same viewing sector are treated as one piece of evidence (their log-likelihoods
+are averaged, not summed), and only evidence from different sectors is
+multiplied. It is not a new method; it is the crudest form of the "discount
+correlated evidence" idea, included so its benefit and its cost can be measured
+on the same rays as everything else.
 """
 
 from __future__ import annotations
@@ -14,8 +21,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from .scene import N_CLASSES
+from .sensor import N_SECTORS
 
-FUSION_STRATEGIES: tuple[str, ...] = ("bayes", "majority", "first", "last", "none")
+FUSION_STRATEGIES: tuple[str, ...] = ("bayes", "bayes_sector", "majority", "first", "last", "none")
 
 
 @dataclass(frozen=True)
@@ -53,6 +61,12 @@ class VoxelMap:
         self.first_label = np.zeros(n_voxels, dtype=np.int8)
         self.last_label = np.zeros(n_voxels, dtype=np.int8)
         self.n_obs = np.zeros(n_voxels, dtype=np.int32)
+        # Per-(voxel, sector) label counts, only for the fusion that needs them.
+        self.sector_counts = (
+            np.zeros((n_voxels, N_SECTORS, N_CLASSES), dtype=np.int32)
+            if self.config.fusion == "bayes_sector"
+            else None
+        )
 
         # Symmetric confusion model: the mapper believes its detector is correct
         # with probability `assumed_accuracy` and otherwise uniformly wrong.
@@ -62,9 +76,13 @@ class VoxelMap:
         np.fill_diagonal(self._log_conf, np.log(q))
 
     def integrate(
-        self, hit_voxels: np.ndarray, observed_labels: np.ndarray, free_voxels: np.ndarray
+        self,
+        hit_voxels: np.ndarray,
+        observed_labels: np.ndarray,
+        free_voxels: np.ndarray,
+        sectors: np.ndarray | None = None,
     ) -> None:
-        """Fold one frame into the map."""
+        """Fold one frame into the map. `sectors` is required only by `bayes_sector`."""
         cfg = self.config
 
         np.add.at(self.log_odds, hit_voxels, cfg.l_occ)
@@ -78,6 +96,10 @@ class VoxelMap:
         z = observed_labels.astype(np.int64) - 1  # to 0-based class index
         if cfg.fusion == "bayes":
             np.add.at(self.sem_logl, hit_voxels, self._log_conf[:, z].T)
+        elif cfg.fusion == "bayes_sector":
+            if sectors is None:
+                raise ValueError("fusion 'bayes_sector' needs the viewing sector of every hit")
+            np.add.at(self.sector_counts, (hit_voxels, sectors.astype(np.int64), z), 1)
         elif cfg.fusion == "majority":
             np.add.at(self.counts, (hit_voxels, z), 1)
         elif cfg.fusion == "first":
@@ -102,6 +124,15 @@ class VoxelMap:
 
         if cfg.fusion == "bayes":
             posterior = _softmax(self.sem_logl[seen])
+            labels[seen] = (posterior.argmax(axis=1) + 1).astype(np.int8)
+            confidence[seen] = posterior.max(axis=1)
+        elif cfg.fusion == "bayes_sector":
+            counts = self.sector_counts[seen].astype(np.float64)  # (V, S, K observed)
+            n = counts.sum(axis=2, keepdims=True)  # (V, S, 1)
+            # Sum over observed labels z of count * log P(z | c), per sector.
+            logl = counts @ self._log_conf.T  # (V, S, K true)
+            mean_logl = np.divide(logl, n, out=np.zeros_like(logl), where=n > 0)
+            posterior = _softmax(mean_logl.sum(axis=1))
             labels[seen] = (posterior.argmax(axis=1) + 1).astype(np.int8)
             confidence[seen] = posterior.max(axis=1)
         elif cfg.fusion == "majority":

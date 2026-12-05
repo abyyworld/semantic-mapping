@@ -1,0 +1,4 @@
+# Normalise line endings to LF on every platform, so a Windows checkout has the
+# same bytes as Linux and macOS (the hash-locked requirements and the committed
+# study output included). Every tracked file here is text.
+* text=auto eol=lf

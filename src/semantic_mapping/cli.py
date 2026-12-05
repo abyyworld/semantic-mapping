@@ -1,4 +1,4 @@
-"""`semmap` — command line entry point."""
+"""`semmap`: command line entry point."""
 
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ from rich.console import Console
 from .evaluate import RunConfig, RunResult, run
 from .gate import SWEEP, all_checks, run_sweep
 from .report import render_markdown, render_per_class_markdown, render_table
+from .study import compare_to_committed, dump, render, run_study, study_checks
 
 app = typer.Typer(
     add_completion=False,
-    help="Semantic occupancy mapping with an evaluation harness that gates on its own assumptions.",
+    help="Semantic occupancy mapping and a study of viewpoint-correlated label error.",
 )
 console = Console()
 
@@ -36,7 +37,7 @@ def _load_config(scene: Path | None, **overrides) -> RunConfig:
 
 def _write(path: Path, payload: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(payload)
+    path.write_text(payload, encoding="utf-8")
     return path
 
 
@@ -44,16 +45,19 @@ def _append_step_summary(markdown: str) -> None:
     """Post metrics to the GitHub Actions job summary when running under CI."""
     target = os.environ.get("GITHUB_STEP_SUMMARY")
     if target:
-        with open(target, "a") as fh:
+        with open(target, "a", encoding="utf-8") as fh:
             fh.write(markdown + "\n")
 
 
 @app.command("run")
 def run_cmd(
     detector: Annotated[
-        str, typer.Argument(help="oracle | random | independent:<p> | viewbias:<p>")
+        str,
+        typer.Argument(help="oracle | random | independent:<p> | viewbias:<p> | mixed:<p>:<rho>"),
     ] = "independent:0.7",
-    fusion: Annotated[str, typer.Option(help="bayes | majority | first | last | none")] = "bayes",
+    fusion: Annotated[
+        str, typer.Option(help="bayes | bayes_sector | majority | first | last | none")
+    ] = "bayes",
     tag: Annotated[str, typer.Option(help="Name for the results file")] = "run",
     scene: SceneOpt = None,
     seed: SeedOpt = None,
@@ -103,7 +107,7 @@ def check_cmd(
     for check in checks:
         style = "green" if check.passed else "bold red"
         console.print(f"[{style}]{check}[/{style}]")
-        lines.append(f"- {'✅' if check.passed else '❌'} **{check.name}** — {check.detail}")
+        lines.append(f"- {'PASS' if check.passed else 'FAIL'} **{check.name}**: {check.detail}")
 
     verdicts = "\n".join(lines) + "\n"
     # The file keeps the matrix for anyone reading the artifact on its own; the
@@ -130,8 +134,8 @@ def compare_cmd(
     ] = 0.02,
 ) -> None:
     """Refuse a candidate that loses more than `tolerance` mIoU against a baseline."""
-    a = RunResult.model_validate_json(baseline.read_text())
-    b = RunResult.model_validate_json(candidate.read_text())
+    a = RunResult.model_validate_json(baseline.read_text(encoding="utf-8"))
+    b = RunResult.model_validate_json(candidate.read_text(encoding="utf-8"))
 
     render_table([a, b], title="Comparison")
     delta = b.metrics.semantic_miou - a.metrics.semantic_miou
@@ -139,8 +143,8 @@ def compare_cmd(
 
     markdown = (
         f"### Comparison\n\n"
-        f"- baseline `{a.label}` — {a.metrics.semantic_miou:.3f} mIoU\n"
-        f"- candidate `{b.label}` — {b.metrics.semantic_miou:.3f} mIoU\n"
+        f"- baseline `{a.label}`: {a.metrics.semantic_miou:.3f} mIoU\n"
+        f"- candidate `{b.label}`: {b.metrics.semantic_miou:.3f} mIoU\n"
         f"- **delta {delta:+.3f}** against a tolerance of {tolerance:.3f} → **{verdict}**\n"
     )
     _write(RESULTS / "comparison.md", markdown)
@@ -152,6 +156,48 @@ def compare_cmd(
     )
     if verdict == "FAIL":
         raise typer.Exit(code=1)
+
+
+@app.command("study")
+def study_cmd(
+    scene: SceneOpt = None,
+    seeds: Annotated[int, typer.Option(help="Number of seeds, starting at 0")] = 10,
+    out: Annotated[Path, typer.Option(help="Directory for study.json and STUDY.md")] = RESULTS,
+    expect: Annotated[
+        Path | None,
+        typer.Option(help="Committed study.json the fresh run must reproduce"),
+    ] = None,
+) -> None:
+    """Run the comparison over many seeds and gate on the paired differences."""
+    base = _load_config(scene)
+    data = run_study(base, list(range(seeds)))
+    markdown = render(data)
+    _write(out / "study.json", dump(data))
+    _write(out / "STUDY.md", markdown)
+    console.print(markdown)
+
+    checks = study_checks(data)
+    lines = ["### Multi-seed checks", ""]
+    for check in checks:
+        style = "green" if check.passed else "bold red"
+        console.print(f"[{style}]{check}[/{style}]")
+        lines.append(f"- {'PASS' if check.passed else 'FAIL'} **{check.name}**: {check.detail}")
+    _append_step_summary("\n".join(lines) + "\n")
+
+    failed = [c for c in checks if not c.passed]
+    if expect is not None:
+        committed = json.loads(expect.read_text(encoding="utf-8"))
+        problems = compare_to_committed(data, committed)
+        if problems:
+            for p in problems[:20]:
+                console.print(f"[bold red]drift: {p}[/bold red]")
+            console.print(f"[bold red]{len(problems)} values differ from {expect}[/bold red]")
+            raise typer.Exit(code=1)
+        console.print(f"[green]reproduces {expect} exactly (to 1e-6)[/green]")
+    if failed:
+        console.print(f"\n[bold red]{len(failed)}/{len(checks)} checks failed[/bold red]")
+        raise typer.Exit(code=1)
+    console.print(f"\n[bold green]all {len(checks)} multi-seed checks passed[/bold green]")
 
 
 @app.command("scenarios")

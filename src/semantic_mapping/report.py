@@ -65,7 +65,7 @@ def render_per_class_markdown(results: list[RunResult]) -> str:
     ]
     for r in results:
         cells = [
-            "—" if (v := r.metrics.per_class_iou.get(name)) is None else f"{v:.2f}"
+            "n/a" if (v := r.metrics.per_class_iou.get(name)) is None else f"{v:.2f}"
             for name in CLASS_NAMES
         ]
         lines.append("| " + " | ".join([r.label, *cells]) + " |")

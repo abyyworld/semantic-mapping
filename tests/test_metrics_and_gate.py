@@ -12,7 +12,7 @@ from semantic_mapping.scene import CLASS_NAMES
 
 # A deliberately small grid and sparse trajectory: the gate tests below need a
 # full sweep, and the properties they assert are scale-free. The orbit and
-# camera height are scaled with the room — `RunConfig` rejects them otherwise.
+# camera height are scaled with the room; `RunConfig` rejects them otherwise.
 FAST = RunConfig(
     grid=(32, 32, 16),
     n_objects=6,
@@ -126,3 +126,58 @@ class TestSweep:
         """Paired comparison: identical rays, identical hits, only labels differ."""
         counts = {r.metrics.n_observations for r in results.values()}
         assert len(counts) == 1
+
+
+def test_the_geometry_cache_does_not_change_results():
+    from semantic_mapping.evaluate import _geometry
+
+    first = run(FAST.model_copy(update={"detector": "viewbias:0.85"})).metrics
+    _geometry.cache_clear()
+    second = run(FAST.model_copy(update={"detector": "viewbias:0.85"})).metrics
+    assert first == second
+
+
+@pytest.fixture(scope="module")
+def data():
+    """A two-seed study on the small scene."""
+    from semantic_mapping.study import run_study
+
+    return run_study(FAST, [0, 1])
+
+
+class TestStudy:
+    def test_every_config_runs_on_every_seed(self, data):
+        from semantic_mapping.study import STUDY
+
+        assert set(data["per_seed"]) == {"0", "1"}
+        for row in data["per_seed"].values():
+            assert set(row) == set(STUDY)
+            assert len({m["n_observations"] for m in row.values()}) == 1
+
+    def test_a_study_reproduces_itself(self, data):
+        import json
+
+        from semantic_mapping.study import compare_to_committed, dump, run_study
+
+        reloaded = json.loads(dump(data))
+        assert compare_to_committed(run_study(FAST, [0, 1]), reloaded) == []
+
+    def test_drift_is_reported(self, data):
+        import copy
+
+        from semantic_mapping.study import compare_to_committed
+
+        tampered = copy.deepcopy(data)
+        tampered["per_seed"]["0"]["viewbias85"]["semantic_miou"] += 0.01
+        assert len(compare_to_committed(data, tampered)) == 1
+
+    def test_checks_and_report_render(self, data):
+        from semantic_mapping.study import render, study_checks
+
+        assert len(study_checks(data)) == 4
+        assert "correlation dial" in render(data)
+
+    def test_the_matched_accuracy_gap_holds_at_reduced_scale(self, data):
+        from semantic_mapping.study import _paired
+
+        assert all(d > 0 for d in _paired(data, "independent85", "viewbias85", "semantic_miou"))

@@ -37,7 +37,7 @@ class Frame:
 
     hit_voxels: np.ndarray  # (H,) int64 flat voxel indices that rays terminated on
     hit_labels: np.ndarray  # (H,) int8 true class of each hit voxel
-    hit_octants: np.ndarray  # (H,) int8 viewing-direction octant, 0..7
+    hit_octants: np.ndarray  # (H,) int8 viewing sector, 0..N_SECTORS-1
     free_voxels: np.ndarray  # (F,) int64 flat voxel indices observed as free
 
 
