@@ -8,7 +8,7 @@ are re-derived in CI on every push.
 
 The underlying point, that fusing correlated observations as if they were
 independent produces overconfident estimates, is long established (see the
-README's related-work section). What follows is a measurement of it in a setting
+[related-work section](details.md#related-work)). What follows is a measurement of it in a setting
 where the correlation can be dialled while accuracy is held fixed.
 
 ## The observation
