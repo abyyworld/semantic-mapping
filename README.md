@@ -21,7 +21,7 @@ A simulated camera circles a made-up room, and a fake labeller names what each p
 - Its confidence was less trustworthy: calibration error 0.098, against 0.031 with random errors.
 - A crude fix recovers about 40% of the gap, but lowers the score when errors are random and does not fix the confidence problem.
 
-The score counts hidden insides of objects that no camera can see, so even a perfect labeller gets 0.656, not 1.0.
+The score counts hidden insides of objects that no camera can see, so on the one layout where it was tried, even a perfect labeller gets 0.656, not 1.0.
 
 ## How to run it
 
