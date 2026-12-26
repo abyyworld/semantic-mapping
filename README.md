@@ -1,14 +1,16 @@
 # semantic-mapping
 
-[![ci](https://github.com/abyyworld/semantic-mapping/actions/workflows/ci.yml/badge.svg)](https://github.com/abyyworld/semantic-mapping/actions/workflows/ci.yml)
+A labeller that is right more often can still build a worse 3D map, if it keeps making the same mistake from the same viewing angle.
 
-A small simulation showing that a more accurate object labeller can still build a worse 3D map if it keeps making the same mistake from the same viewing angle.
+[![Two maps of one simulated room being built, wrong blocks in red. Right 70% of the time with random mistakes: scattered red specks, score 0.560. Right 85% of the time with the same mistake from the same angle: solid red patches, score 0.502.](media/two_maps.webp)](media/two_maps.mp4)
 
-This is not a new effect. Treating repeated, linked observations as separate evidence is a known problem ([related work](docs/details.md#related-work)). What this repo adds is a controlled test: accuracy is held fixed and only the pattern of the errors changes.
+This is not a new effect. Counting linked observations as separate evidence is a known problem ([related work](docs/details.md#related-work)). What this repo adds is a controlled test: accuracy is held fixed and only the pattern of the errors changes.
 
 ## What was found
 
-A simulated camera circles a made-up room, and a fake labeller names what each point is (floor, wall, table and so on). The map combines those labels as if each were independent. "Map score" is mIoU, the overlap between the map and the true room, where higher is better. Averages over 10 room layouts:
+A simulated camera circles a made-up room, and a fake labeller names what each point is (floor, wall, table and so on). The map combines those labels as if each were independent. "Map score" is mIoU, the overlap between the map and the true room, where higher is better.
+
+The picture is room 0 of the study. Averages over all 10 rooms:
 
 | labeller | accuracy per frame | map score |
 | --- | ---: | ---: |
@@ -44,6 +46,13 @@ To run one setup yourself:
 semmap run mixed:0.85:0.5 --scene conf/scenes/room_v1.yaml --fusion bayes_sector --seed 3
 ```
 
+To rebuild the picture (needs ffmpeg and macOS fonts):
+
+```bash
+.venv/bin/pip install pillow
+.venv/bin/python scripts/make_two_maps.py render
+```
+
 Docker and Windows steps are in [docs/details.md](docs/details.md#reproduce). They were not tried for this page.
 
 ## What is real and what isn't
@@ -54,9 +63,12 @@ Docker and Windows steps are in [docs/details.md](docs/details.md#reproduce). Th
 - The map always assumes 70% labeller accuracy, even for the 85% ones. This affects the calibration numbers.
 - The pass thresholds were chosen after seeing results. They catch regressions and are not statistical tests.
 - Per-object-type results are noisy, so trust the overall numbers.
+- The picture draws the walls folded out flat and shortened. "Wrong blocks" counts mapped blocks with the wrong name.
 
 Full write-up and limits: [docs/details.md](docs/details.md). How the effect works: [docs/CORRELATED_ERROR.md](docs/CORRELATED_ERROR.md). All numbers: [study/STUDY.md](study/STUDY.md).
 
 ## Credits and licence
 
 MIT, see [LICENSE](LICENSE). The code was written for this repo; papers are cited for ideas, not code.
+
+[![ci](https://github.com/abyyworld/semantic-mapping/actions/workflows/ci.yml/badge.svg)](https://github.com/abyyworld/semantic-mapping/actions/workflows/ci.yml)
